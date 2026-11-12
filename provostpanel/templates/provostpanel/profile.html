@@ -1,0 +1,141 @@
+{% extends "provostpanel/base.html" %}
+{% block title %}Provost Profile &middot; হল প্রাধ্যক্ষ প্যানেল{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-6">
+  <div class="flex items-center gap-2">
+    <span class="rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20 px-3 py-0.5 text-[11px] font-bold">Personal &amp; Official</span>
+  </div>
+  <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2 flex items-center gap-2.5">
+    <span>হল প্রাধ্যক্ষ প্রোফাইল ও দাপ্তরিক বিবরণী</span>
+  </h1>
+  <p class="text-[13px] text-slate-400 mt-1">
+    হল প্রশাসনের দায়িত্বপ্রাপ্ত কর্মকর্তার ব্যক্তিগত যোগাযোগ ও প্রাধ্যক্ষ পোর্টাল প্রোফাইল ব্যবস্থাপনা।
+  </p>
+</div>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <!-- Profile Summary Card with Single Clean Camera Upload under Picture -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-7 shadow-md flex flex-col justify-between text-center">
+    <div>
+      <!-- Profile Picture Frame with Camera Button at the Bottom -->
+      <div class="relative mx-auto h-28 w-28 shrink-0 mb-4">
+        <div class="grid h-28 w-28 place-items-center overflow-hidden rounded-3xl border-2 border-slate-700/60 shadow-xl {% if not request.user.avatar_url %}bg-gradient-to-br from-amber-500 to-orange-600 text-slate-950 font-extrabold text-3xl{% else %}bg-slate-800{% endif %}">
+          {% if request.user.avatar_url %}
+            <img src="{{ request.user.avatar_url }}" alt="{{ request.user.display_name }}" class="h-full w-full object-cover">
+          {% else %}
+            <span>{{ request.user.initials }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Single Camera Upload Button right at the bottom of the picture -->
+        <form id="avatarUploadForm" method="post" enctype="multipart/form-data" class="inline">
+          {% csrf_token %}
+          <input type="file" name="photo" id="avatarFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden" onchange="this.form.submit()">
+          <button type="button" onclick="document.getElementById('avatarFileInput').click()" title="প্রোফাইল ছবি পরিবর্তন / আপলোড করুন"
+                  class="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0a1226] bg-blue-600 hover:bg-blue-500 text-white shadow-xl transition hover:scale-110 active:scale-95 cursor-pointer">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <h2 class="font-display text-xl font-extrabold text-white">{{ request.user.display_name }}</h2>
+      <p class="mt-1 text-[13.5px] font-bold text-amber-400 font-body">
+        হল প্রাধ্যক্ষ (Hall Provost)
+      </p>
+      <p class="text-[13px] text-slate-300 font-medium mt-1 font-body">{{ hall.name|default:"বঙ্গবন্ধু শেখ মুজিবুর রহমান হল" }}</p>
+
+      {% if request.user.avatar_url %}
+      <div class="mt-2.5">
+        <form method="post" onsubmit="return confirm('আপনি কি নিশ্চিত যে প্রোফাইল ছবিটি মুছে ফেলতে চান?');" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="remove_photo">
+          <button type="submit" class="text-[11.5px] font-medium text-slate-400 hover:text-rose-400 transition inline-flex items-center gap-1">
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>ছবি মুছে ফেলুন</span>
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="mt-6 w-full pt-5 border-t border-slate-800 text-left space-y-2.5 text-[12.5px]">
+      <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">অ্যাকাউন্ট রোল:</span>
+        <span class="font-bold text-white text-[13px]">{{ request.user.get_role_display }}</span>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">প্রাতিষ্ঠানিক ইমেইল:</span>
+        <span class="font-mono font-bold text-sky-400 text-[13px]">{{ request.user.email }}</span>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">শিক্ষক পদবি:</span>
+        <span class="font-semibold text-white">{{ teacher.get_designation_display|default:"Associate Professor" }}</span>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">মূল একাডেমিক বিভাগ:</span>
+        <span class="text-slate-200">{{ teacher.department.name|default:"CSE" }}</span>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+        <span class="text-slate-400 block text-[11px] font-bold uppercase tracking-wider">এমপ্লয়ী আইডি:</span>
+        <span class="font-mono text-white font-bold">{{ teacher.employee_id|default:"T-PROV-001" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Information Form -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-7 sm:p-9 shadow-md lg:col-span-2">
+    <h2 class="font-display text-[16px] font-extrabold text-white border-b border-slate-800 pb-4 mb-6 flex items-center gap-2">
+      <svg class="h-5 w-5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>যোগাযোগ ও ব্যক্তিগত তথ্য পরিবর্তন</span>
+    </h2>
+
+    <form method="post" class="space-y-5 text-[13px]">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[11.5px] font-bold text-slate-400 uppercase mb-1.5">নামের প্রথমাংশ (First Name):</label>
+          <input type="text" name="first_name" value="{{ request.user.first_name }}" required
+                 class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-white outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-slate-400 uppercase mb-1.5">নামের শেষাংশ (Last Name):</label>
+          <input type="text" name="last_name" value="{{ request.user.last_name }}" required
+                 class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-white outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[11.5px] font-bold text-slate-400 uppercase mb-1.5">মোবাইল নম্বর (Contact No):</label>
+          <input type="text" name="phone" value="{{ request.user.phone|default:teacher.contact_no }}"
+                 class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-white outline-none focus:border-blue-500 font-mono">
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-slate-400 uppercase mb-1.5">অফিস কক্ষ নম্বর:</label>
+          <input type="text" name="office_room" value="{{ teacher.office_room|default:'হল প্রাধ্যক্ষ কার্যালয় (কক্ষ ১০২)' }}"
+                 class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-3 text-white outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11.5px] font-bold text-slate-400 uppercase mb-1.5">লগইন ইমেইল (সিস্টেম নির্ধারিত):</label>
+        <input type="text" value="{{ request.user.email }}" disabled
+               class="w-full rounded-2xl border border-slate-800 bg-slate-950/70 p-3 text-sky-400 font-mono cursor-not-allowed font-semibold">
+      </div>
+
+      <div class="pt-3">
+        <button type="submit"
+                class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-500 py-3 px-6 font-display text-[14px] font-bold text-white shadow-md transition active:scale-95">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>তথ্য সংরক্ষণ করুন</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

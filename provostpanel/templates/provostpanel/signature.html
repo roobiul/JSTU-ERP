@@ -1,0 +1,104 @@
+{% extends "provostpanel/base.html" %}
+{% block title %}Digital Signature & Seal &middot; হল প্রাধ্যক্ষ প্যানেল{% endblock %}
+
+{% block content %}
+<!-- Page Header (Calm Dark Navy with Normal Light Effect like Chairman Panel) -->
+<div class="mb-6">
+  <div class="flex items-center gap-2">
+    <span class="rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-0.5 text-[11px] font-bold">
+      Official Clearance Stamp
+    </span>
+  </div>
+  <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2 flex items-center gap-2.5">
+    <span>হল প্রাধ্যক্ষের ডিজিটাল স্বাক্ষর ও অফিসিয়াল সিল</span>
+  </h1>
+  <p class="text-[13px] text-slate-400 mt-1">
+    শিক্ষার্থীদের সনদপত্র উত্তোলন ক্লিয়ারেন্স ও সুপারিশপত্রে ব্যবহারের জন্য ডিজিটাল স্বাক্ষর ও সিল সংরক্ষণ করুন
+  </p>
+</div>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+  <!-- Upload and Customize Form -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 sm:p-7 shadow-md">
+    <h2 class="font-display text-[16px] font-extrabold text-white border-b border-slate-800 pb-3 mb-5 flex items-center gap-2">
+      <svg class="h-5 w-5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      <span>স্বাক্ষর ও সিল কাস্টমাইজেশন</span>
+    </h2>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+
+      <!-- Official Seal Text Input -->
+      <div>
+        <label class="block text-[12px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+          অফিসিয়াল সিলের টেক্সট (Official Seal Text):
+        </label>
+        <textarea name="official_seal" rows="3"
+                  class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-3.5 text-[13px] text-white outline-none focus:border-blue-500 leading-relaxed font-serif">{{ teacher.official_seal|default:"প্রাধ্যক্ষ, বঙ্গবন্ধু শেখ মুজিবুর রহমান হল, জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়" }}</textarea>
+        <span class="text-[11px] text-slate-400 mt-1 block">এই লেখাটি ছাড়পত্র ডকুমেন্টের নিচে প্রাধ্যক্ষের সিল হিসেবে প্রিন্ট হবে।</span>
+      </div>
+
+      <!-- Upload Signature File -->
+      <div>
+        <label class="block text-[12px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+          ডিজিটাল স্বাক্ষর ফাইল আপলোড (PNG/JPG/WEBP):
+        </label>
+        <input type="file" name="signature" accept="image/*"
+               class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 text-[12.5px] text-slate-300 file:mr-4 file:rounded-xl file:border-0 file:bg-blue-600 file:py-2 file:px-4 file:text-[12px] file:font-bold file:text-white hover:file:bg-blue-500 cursor-pointer">
+        <span class="text-[11px] text-slate-400 mt-1 block">স্বচ্ছ ব্যাকগ্রাউন্ডের (Transparent PNG) স্ক্যান করা স্বাক্ষর আপলোড করা উত্তম।</span>
+      </div>
+
+      <div class="pt-3">
+        <button type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-500 py-3 px-5 font-display text-[14px] font-bold text-white shadow-md transition active:scale-95">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>স্বাক্ষর ও সিল সংরক্ষণ করুন (Save Settings)</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Live Certificate Clearance Preview Studio -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 sm:p-7 shadow-md">
+    <h2 class="font-display text-[16px] font-extrabold text-white border-b border-slate-800 pb-3 mb-5 flex items-center gap-2">
+      <svg class="h-5 w-5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>সনদপত্র ছাড়পত্রে যেভাবে প্রদর্শিত হবে</span>
+    </h2>
+
+    <div class="rounded-2xl border border-slate-300 bg-white p-6 text-slate-900 shadow-xl">
+      <div class="text-center font-bold text-[13px] border-b border-slate-900 pb-1.5 mb-2 font-serif text-slate-900">
+        ২. হল প্রভোস্ট/প্রাধ্যক্ষের সুপারিশ
+      </div>
+      <p class="text-[12px] leading-relaxed text-justify font-serif text-slate-800">
+        আবেদনকারীর হলের কোন দেনা-পাওনা বা অন্যান্য কোন সমস্যা নেই। বিধায় আবেদনকারীকে তার আবেদনের প্রেক্ষিতে সনদপত্র প্রদান করার জন্য সুপারিশ করা হলো।
+      </p>
+
+      <div class="mt-8 flex items-end justify-between">
+        <div>
+          <span class="text-emerald-700 font-bold text-[11.5px]">&check; সুপারিশকৃত ও অনুমোদিত</span>
+          <span class="text-[10px] text-gray-500 block">তারিখ: {{ today|date:"d/m/Y" }} খ্রি.</span>
+        </div>
+
+        <div class="text-center min-w-[200px]">
+          <div class="h-16 flex items-center justify-center">
+            {% if teacher.signature %}
+              <img src="{{ teacher.signature.url }}" alt="Provost Signature" class="max-h-full object-contain">
+            {% else %}
+              <span class="text-[11px] text-gray-400 italic">[ডিজিটাল স্বাক্ষর সংরক্ষিত নেই]</span>
+            {% endif %}
+          </div>
+          <div class="border-t border-dotted border-slate-900 pt-1">
+            <p class="text-[11px] font-bold leading-tight text-slate-900 font-serif">
+              {{ teacher.official_seal|default:"প্রাধ্যক্ষ, বঙ্গবন্ধু শেখ মুজিবুর রহমান হল, জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়" }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-4 text-[12px] text-slate-400">
+      * আবেদনকারী শিক্ষার্থী যখন ছাড়পত্র ফর্ম ডাউনলোড বা প্রিন্ট করবে, তখন হুবহু উপরের মতো সিল ও স্বাক্ষর সহ অফিশিয়াল ভেরিফিকেশন দেখতে পাবে।
+    </p>
+  </div>
+</div>
+{% endblock %}

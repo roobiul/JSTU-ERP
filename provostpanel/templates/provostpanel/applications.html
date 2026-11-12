@@ -1,0 +1,184 @@
+{% extends "provostpanel/base.html" %}
+{% block title %}Clearance Queue &middot; হল প্রাধ্যক্ষ প্যানেল{% endblock %}
+
+{% block content %}
+<!-- Page Header (Calm Dark Navy with Normal Light Effect like Chairman Panel) -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-0.5 text-[11px] font-bold">
+        Hall Provost Clearance
+      </span>
+    </div>
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2 flex items-center gap-2.5">
+      <span>সনদপত্র উত্তোলন ও হল ক্লিয়ারেন্স কিউ</span>
+    </h1>
+    <p class="text-[13px] text-slate-400 mt-1">
+      শিক্ষার্থীদের মূলসনদ/সাময়িক সনদ আবেদনের আবাসিক হল সংক্রান্ত দেনা-পাওনা যাচাই ও সুপারিশ
+    </p>
+  </div>
+</div>
+
+<!-- Filters and Search Card (Calm Dark Navy Card) -->
+<div class="mb-6 rounded-3xl border border-slate-800 bg-[#0a1226] p-5 sm:p-6 shadow-md">
+  <form method="get" class="space-y-4">
+    <!-- Row 1: Filter Pills -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="?status=pending{% if cert_filter %}&cert_type={{ cert_filter }}{% endif %}{% if query %}&q={{ query }}{% endif %}"
+           class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'pending' %}bg-amber-500 text-slate-950 shadow-md{% else %}bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          <span>অপেক্ষমান (Pending)</span>
+          <span class="rounded-full bg-slate-950/20 px-2 py-0.5 text-[11px] font-black {% if status_filter == 'pending' %}text-slate-950{% else %}text-amber-400{% endif %}">
+            {{ counts.pending }}
+          </span>
+        </a>
+
+        <a href="?status=approved{% if cert_filter %}&cert_type={{ cert_filter }}{% endif %}{% if query %}&q={{ query }}{% endif %}"
+           class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'approved' %}bg-emerald-500 text-slate-950 shadow-md{% else %}bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          <span>সুপারিশকৃত (Approved)</span>
+          <span class="rounded-full bg-slate-950/20 px-2 py-0.5 text-[11px] font-black {% if status_filter == 'approved' %}text-slate-950{% else %}text-emerald-400{% endif %}">
+            {{ counts.approved }}
+          </span>
+        </a>
+
+        <a href="?status=rejected{% if cert_filter %}&cert_type={{ cert_filter }}{% endif %}{% if query %}&q={{ query }}{% endif %}"
+           class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'rejected' %}bg-rose-500 text-white shadow-md{% else %}bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          <span>আপত্তি আছে (Rejected)</span>
+          <span class="rounded-full bg-slate-950/20 px-2 py-0.5 text-[11px] font-black {% if status_filter == 'rejected' %}text-white{% else %}text-rose-400{% endif %}">
+            {{ counts.rejected }}
+          </span>
+        </a>
+
+        <a href="?status=all{% if cert_filter %}&cert_type={{ cert_filter }}{% endif %}{% if query %}&q={{ query }}{% endif %}"
+           class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'all' %}bg-blue-600 text-white shadow-md{% else %}bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          <span>সকল আবেদন (All)</span>
+          <span class="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-black">
+            {{ counts.all }}
+          </span>
+        </a>
+      </div>
+
+      <input type="hidden" name="status" value="{{ status_filter }}">
+    </div>
+
+    <!-- Row 2: Search Input and Certificate Type Dropdown -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="sm:col-span-2 relative">
+        <input type="text" name="q" value="{{ query }}"
+               placeholder="ট্র্যাকিং নম্বর, শিক্ষার্থী আইডি, নাম অথবা মোবাইল নম্বর দিয়ে খুঁজুন..."
+               class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 py-2.5 pl-10 pr-4 text-[13px] text-white placeholder-slate-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+        <svg class="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select name="cert_type" class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 py-2.5 px-3 text-[13px] text-white outline-none focus:border-blue-500">
+          <option value="">সকল সনদপত্র ক্যাটাগরি</option>
+          {% for c_val, c_label in cert_types %}
+          <option value="{{ c_val }}" {% if cert_filter == c_val %}selected{% endif %}>{{ c_label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="rounded-2xl bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 text-[13px] font-bold transition active:scale-95 shadow-md">
+          ফিল্টার
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Applications Table Card -->
+<div class="rounded-3xl border border-slate-800 bg-[#0a1226] shadow-md overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="bg-[#060a14] text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800 font-bold">
+        <tr>
+          <th class="py-3.5 px-5">ট্র্যাকিং নম্বর ও তারিখ</th>
+          <th class="py-3.5 px-5">শিক্ষার্থী আইডি ও নাম</th>
+          <th class="py-3.5 px-5">বিভাগ ও সেশন</th>
+          <th class="py-3.5 px-5">আবেদনের বিষয়</th>
+          <th class="py-3.5 px-5">বিভাগীয় ক্লিয়ারেন্স</th>
+          <th class="py-3.5 px-5">হল ক্লিয়ারেন্স</th>
+          <th class="py-3.5 px-5 text-right">পদক্ষেপ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800/60">
+        {% for a in applications %}
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-4 px-5">
+            <span class="font-mono font-extrabold text-sky-400 block text-[13.5px]">{{ a.tracking_no }}</span>
+            <span class="text-[11px] text-slate-400">{{ a.applied_at|date:"d M Y, h:i A" }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-bold text-white block text-[14px]">{{ a.name_bn|default:a.name_en }}</span>
+            <span class="text-[11.5px] text-slate-400 font-mono">ID: {{ a.student_reg_id }}</span>
+            <span class="text-[11px] text-slate-400 block">মোবাইল: {{ a.mobile_no }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-semibold text-slate-200 block">{{ a.department_name }}</span>
+            <span class="text-[11px] text-slate-400">সেশন: {{ a.session }}</span>
+            <span class="text-[11px] text-slate-400">হল: {{ a.hall_name }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="inline-flex items-center rounded-lg bg-slate-800/80 px-2.5 py-1 text-[11.5px] font-semibold text-slate-300 border border-slate-700/60">
+              {{ a.get_certificate_type_display }}
+            </span>
+            <span class="mt-1 block text-[11px] text-slate-400">বিতরণ: {{ a.get_delivery_type_display }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            {% if a.dept_clearance_status == 'APPROVED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-[10.5px] font-bold">
+                &check; অনুমোদিত
+              </span>
+            {% elif a.dept_clearance_status == 'REJECTED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-0.5 text-[10.5px] font-bold">
+                &cross; আপত্তি আছে
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-bold">
+                অপেক্ষমান
+              </span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5">
+            {% if a.hall_clearance_status == 'APPROVED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+                &check; ছাড়পত্র অনুমোদিত
+              </span>
+              {% if a.hall_cleared_at %}
+              <span class="text-[10px] text-slate-400 block mt-0.5">{{ a.hall_cleared_at|date:"d/m/Y" }}</span>
+              {% endif %}
+            {% elif a.hall_clearance_status == 'REJECTED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+                &cross; আপত্তি আছে
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+                &bull; ছাড়পত্র অপেক্ষমান
+              </span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5 text-right">
+            <a href="{% url 'provostpanel:application_detail' a.pk %}"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-[12px] font-bold shadow-md transition active:scale-95">
+              <span>যাচাই ও অনুমোদন</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="p-12 text-center text-slate-400">
+            নির্বাচিত ফিল্টারের সাথে মিলে এমন কোনো আবেদন পাওয়া যায়নি।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

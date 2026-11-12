@@ -1,0 +1,185 @@
+{% extends "provostpanel/base.html" %}
+{% block title %}Exam Form Fill-up Clearances &middot; হল প্রাধ্যক্ষ প্যানেল{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
+      <span>পরীক্ষা ফরম পূরণ হল ক্লিয়ারেন্স</span>
+      <span class="rounded-full bg-blue-500/20 text-blue-300 text-[11px] px-3 py-0.5 border border-blue-500/30 font-bold uppercase tracking-wider">
+        Exam Form Queue
+      </span>
+    </h1>
+    <p class="text-[13px] text-slate-400 mt-1">
+      যে সকল আবাসিক/সংযুক্ত শিক্ষার্থী পরীক্ষার ফি পরিশোধ করেছে তাদের হল ফি যাচাইপূর্বক ডিজিটাল স্বাক্ষর প্রদান ও ক্লিয়ারেন্স ব্যবস্থাপনা।
+    </p>
+  </div>
+</div>
+
+<!-- 4 KPI Cards -->
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-6">
+  <a href="?status=" class="rounded-2xl border border-slate-800 bg-[#0a1226] p-4.5 shadow-md transition hover:border-slate-700">
+    <div class="flex items-center justify-between">
+      <span class="text-[12px] font-bold text-slate-400">মোট আবেদন</span>
+      <span class="grid h-8 w-8 place-items-center rounded-xl bg-blue-500/20 text-blue-400 text-xs">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </span>
+    </div>
+    <p class="mt-2 text-2xl font-extrabold text-white">{{ counts.all }}</p>
+  </a>
+
+  <a href="?status=pending" class="rounded-2xl border border-slate-800 bg-[#0a1226] p-4.5 shadow-md transition hover:border-amber-500/40">
+    <div class="flex items-center justify-between">
+      <span class="text-[12px] font-bold text-amber-300">ক্লিয়ারেন্স অপেক্ষমান</span>
+      <span class="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/20 text-amber-400 text-xs">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+      </span>
+    </div>
+    <p class="mt-2 text-2xl font-extrabold text-amber-400">{{ counts.pending }}</p>
+  </a>
+
+  <a href="?status=approved" class="rounded-2xl border border-slate-800 bg-[#0a1226] p-4.5 shadow-md transition hover:border-emerald-500/40">
+    <div class="flex items-center justify-between">
+      <span class="text-[12px] font-bold text-emerald-300">সুপারিশ ও অনুমোদিত</span>
+      <span class="grid h-8 w-8 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400 text-xs">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+    </div>
+    <p class="mt-2 text-2xl font-extrabold text-emerald-400">{{ counts.approved }}</p>
+  </a>
+
+  <a href="?status=held" class="rounded-2xl border border-slate-800 bg-[#0a1226] p-4.5 shadow-md transition hover:border-rose-500/40">
+    <div class="flex items-center justify-between">
+      <span class="text-[12px] font-bold text-rose-300">স্থগিত / ফি বকেয়া</span>
+      <span class="grid h-8 w-8 place-items-center rounded-xl bg-rose-500/20 text-rose-400 text-xs">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+    </div>
+    <p class="mt-2 text-2xl font-extrabold text-rose-400">{{ counts.held }}</p>
+  </a>
+</div>
+
+<!-- Filter Tabs -->
+<div class="mb-5 flex flex-wrap gap-2">
+  <a href="?status=" class="rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if not status_filter %}bg-blue-600 text-white shadow-md{% else %}bg-[#0a1226] text-slate-400 hover:text-white border border-slate-800{% endif %}">
+    সকল আবেদন ({{ counts.all }})
+  </a>
+  <a href="?status=pending" class="rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'pending' %}bg-amber-500 text-slate-950 shadow-md{% else %}bg-[#0a1226] text-slate-400 hover:text-white border border-slate-800{% endif %}">
+    অপেক্ষমান ({{ counts.pending }})
+  </a>
+  <a href="?status=approved" class="rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'approved' %}bg-emerald-600 text-white shadow-md{% else %}bg-[#0a1226] text-slate-400 hover:text-white border border-slate-800{% endif %}">
+    অনুমোদিত ({{ counts.approved }})
+  </a>
+  <a href="?status=held" class="rounded-xl px-4 py-2 text-[12.5px] font-bold transition {% if status_filter == 'held' %}bg-rose-600 text-white shadow-md{% else %}bg-[#0a1226] text-slate-400 hover:text-white border border-slate-800{% endif %}">
+    স্থগিত / বকেয়া ({{ counts.held }})
+  </a>
+</div>
+
+<!-- Application Table -->
+<div class="overflow-hidden rounded-3xl border border-slate-800 bg-[#0a1226] shadow-xl">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="border-b border-slate-800 bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <tr>
+          <th class="px-5 py-3.5">শিক্ষার্থী</th>
+          <th class="px-4 py-3.5">বিভাগ ও সেমিস্টার</th>
+          <th class="px-4 py-3.5">আবাসিক তথ্য ও কক্ষ</th>
+          <th class="px-4 py-3.5">হল ফি / বকেয়া</th>
+          <th class="px-4 py-3.5">প্রাধ্যক্ষ ক্লিয়ারেন্স ও স্বাক্ষর</th>
+          <th class="px-5 py-3.5 text-right">পদক্ষেপ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800/60">
+        {% for f in fillups %}
+        <tr class="transition hover:bg-slate-800/30">
+          <td class="px-5 py-4">
+            <div class="flex items-center gap-3">
+              <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-800 border border-slate-700 text-white font-extrabold text-[12px] overflow-hidden">
+                {% if f.student.user.avatar_url %}
+                <img src="{{ f.student.user.avatar_url }}" alt="{{ f.student.user.display_name }}" class="h-full w-full object-cover">
+                {% else %}
+                {{ f.student.user.initials }}
+                {% endif %}
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-white text-[13.5px] truncate">{{ f.student.user.display_name }}</p>
+                <p class="font-mono text-[11px] text-sky-400 font-semibold">{{ f.student.student_id }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-4">
+            <p class="font-medium text-slate-200">{{ f.student.program.department.name|default:f.student.program.name }}</p>
+            <p class="text-[11px] text-slate-400">{{ f.deadline.exam_title }} &bull; Yr {{ f.student.level }}, Sem {{ f.student.semester }}</p>
+          </td>
+          <td class="px-4 py-4">
+            {% if f.student.hall_record %}
+              <p class="font-medium text-slate-200">কক্ষ: {{ f.student.hall_record.room_no|default:"নির্ধারিত হয়নি" }}</p>
+              <p class="text-[11px] text-slate-400">সিট: {{ f.student.hall_record.seat_no|default:"সাধারণ" }} ({{ f.student.hall_record.get_allotment_type_display }})</p>
+            {% else %}
+              <p class="text-slate-400 italic">সংযুক্ত শিক্ষার্থী</p>
+              <p class="text-[11px] text-slate-400">{{ hall.name|default:"হল অফিস" }}</p>
+            {% endif %}
+          </td>
+          <td class="px-4 py-4">
+            {% if f.student.hall_record and f.student.hall_record.dues_amount > 0 %}
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-[11px] font-bold text-rose-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-ping"></span>
+                ৳{{ f.student.hall_record.dues_amount }} বকেয়া
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                বকেয়া নেই (Clear)
+              </span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-4">
+            {% if f.provost_status == "APPROVED" %}
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 inline-flex items-center gap-1">
+                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  স্বাক্ষরিত ও অনুমোদিত
+                </span>
+                {% if f.provost_signature_url %}
+                  <span class="text-[10px] text-blue-300 font-mono">[সিল/স্বাক্ষর যুক্ত]</span>
+                {% endif %}
+              </div>
+              <p class="text-[10.5px] text-slate-400 mt-0.5">{{ f.provost_cleared_at|date:"d M Y, h:i A" }}</p>
+            {% elif f.provost_status == "HELD" %}
+              <span class="rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold px-2.5 py-0.5">
+                স্থগিত (Held)
+              </span>
+              {% if f.provost_remarks %}
+              <p class="text-[10.5px] text-rose-400 mt-0.5 truncate max-w-xs">{{ f.provost_remarks }}</p>
+              {% endif %}
+            {% else %}
+              <span class="rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold px-2.5 py-0.5 inline-flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                ক্লিয়ারেন্স অপেক্ষমান
+              </span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-4 text-right">
+            <a href="{% url 'provostpanel:exam_clearance_detail' f.pk %}"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-[12px] font-bold shadow-md transition active:scale-95">
+              <span>যাচাই ও অনুমোদন</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+            <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-slate-800 text-slate-400 mb-3">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <p class="text-white font-bold text-[14px]">কোন পরীক্ষা ফরম ক্লিয়ারেন্স আবেদন নেই</p>
+            <p class="text-[12px] text-slate-400 mt-1">শিক্ষার্থী ফি পরিশোধ করলে স্বয়ংক্রিয়ভাবে প্রাধ্যক্ষ কিউতে যুক্ত হবে।</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

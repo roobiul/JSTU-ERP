@@ -18,23 +18,23 @@
 <section class="card mb-5 flex flex-wrap items-center gap-x-8 gap-y-4 px-5 py-4">
   <div class="min-w-[200px] flex-1">
     <div class="flex items-baseline justify-between gap-3">
-      <span class="text-[12px] font-semibold text-slate-600">Record completeness</span>
-      <span class="font-display text-[15px] font-extrabold text-slate-800">{{ pct }}%</span>
+      <span class="text-[12px] font-semibold text-slate-400">Record completeness</span>
+      <span class="font-display text-[15px] font-extrabold text-white">{{ pct }}%</span>
     </div>
-    <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-      <div class="h-full rounded-full transition-all {% if pct < 50 %}bg-amber-500{% else %}bg-brand-500{% endif %}"
+    <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-800 border border-slate-700">
+      <div class="h-full rounded-full transition-all {% if pct < 50 %}bg-amber-400{% else %}bg-emerald-400{% endif %}"
            style="width:{{ pct }}%"></div>
     </div>
   </div>
   {% if exam %}
-  <p class="flex items-start gap-2 text-[12.5px] font-medium leading-relaxed text-amber-700">
-    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+  <p class="flex items-start gap-2 text-[12.5px] font-medium leading-relaxed text-amber-300">
+    <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
     <span>Still needed for your examination form:
-      <span class="font-bold">{% for item in exam %}{{ item }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>.</span>
+      <span class="font-bold text-amber-200">{% for item in exam %}{{ item }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>.</span>
   </p>
   {% else %}
-  <p class="flex items-center gap-2 text-[12.5px] font-medium text-emerald-700">
-    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+  <p class="flex items-center gap-2 text-[12.5px] font-medium text-emerald-300">
+    <svg class="h-4 w-4 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
     Everything an examination form needs is on record.
   </p>
   {% endif %}

@@ -12,64 +12,357 @@
 tailwind.config = {
   theme: { extend: {
     fontFamily: { display: ['"Plus Jakarta Sans"','system-ui','sans-serif'], body: ['Inter','system-ui','sans-serif'] },
-    colors: { brand: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',500:'#22a355',600:'#16803c',700:'#116232',800:'#0f4c2a',900:'#0b3b21' } },
   }},
 };
 </script>
-<style type="text/tailwindcss">
-  .nav-group { @apply px-5 pb-2 pt-5 text-[10px] font-bold uppercase tracking-[.12em] text-slate-400; }
-  .nav-link  { @apply mx-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-brand-700; }
-  .nav-link.active { @apply bg-brand-50 font-semibold text-brand-700; }
-  .nav-link svg { @apply h-[18px] w-[18px] shrink-0 text-slate-400; }
-  .nav-link.active svg, .nav-link:hover svg { @apply text-brand-600; }
-  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm; }
-  .card-head { @apply flex items-center justify-between border-b border-slate-100 px-5 py-4; }
-  .card-title { @apply font-display text-[15px] font-bold text-slate-800; }
-  .card-link { @apply text-[12.5px] font-semibold text-brand-600 hover:underline; }
-  .page-title { @apply font-display text-2xl font-extrabold tracking-tight text-slate-900; }
-  .page-sub { @apply mt-1 text-[14px] text-slate-500; }
-  .stat { @apply flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-sm; }
-  .stat-ico { @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl; }
-  .label { @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500; }
-  .input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[14px] text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-50; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 font-display text-[13.5px] font-bold text-white transition hover:bg-brand-800 active:scale-[.99]; }
-  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-display text-[13.5px] font-semibold text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700; }
-  .chip { @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide; }
-  .tbl { @apply w-full text-left text-[13.5px]; }
-  .tbl thead th { @apply border-b border-slate-100 bg-slate-50/70 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500; }
-  .tbl tbody td { @apply border-b border-slate-50 px-5 py-3.5 text-slate-600; }
-  .tbl tbody tr:hover { @apply bg-slate-50/60; }
-  .empty { @apply px-5 py-12 text-center text-[13.5px] text-slate-400; }
-  /* Pattern artwork behind the page content. The 80% opacity sits on an
-     overlay, so the artwork fades while the content on top stays opaque.
-     The image is not a seamless tile, so it is scaled to cover rather than
-     repeated, and pinned to the viewport so it does not scroll. */
-  .pattern-bg { @apply relative isolate; }
+<style>
+  /* Baseline safety: ensure images and canvas never explode */
+  img { max-width: 100%; }
+  canvas { max-width: 100% !important; }
+  .logo-crest { width: 44px !important; height: 44px !important; max-width: 44px !important; max-height: 44px !important; object-fit: contain; }
+  .pattern-bg {
+    position: relative;
+    isolation: isolate;
+  }
   .pattern-bg::before {
     content: "";
-    @apply pointer-events-none absolute inset-0 -z-10 opacity-20;
-    background-image: url("https://i.postimg.cc/Cdy4GRCv/bg-main.png");
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -10;
+    background-image: url("https://i.postimg.cc/4NsqR1pw/phototune-ai-1794421485.png");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    background-attachment: fixed;
+    opacity: 0.25;
+  }
+  select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
+
+  /* Core Component Classes in pure standard CSS */
+  .nav-group {
+    padding: 1.25rem 1.25rem 0.5rem;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #64748b;
+  }
+  .nav-link {
+    margin: 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+    transition: all 0.15s ease-in-out;
+  }
+  .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+  }
+  .nav-link.active {
+    background-color: #10b981;
+    font-weight: 800;
+    color: #0f172a !important;
+    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.25);
+  }
+  .nav-link svg {
+    height: 18px;
+    width: 18px;
+    flex-shrink: 0;
+    color: #94a3b8;
+  }
+  .nav-link.active svg {
+    color: #0f172a !important;
+  }
+  .nav-link:hover svg {
+    color: #ffffff;
+  }
+
+  .card {
+    border-radius: 1rem;
+    border: 1px solid #1e293b;
+    background-color: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35);
+    color: #f1f5f9;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+    padding: 1rem 1.25rem;
+  }
+  .card-title {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .card-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #34d399;
+  }
+  .card-link:hover {
+    color: #6ee7b7;
+    text-decoration: underline;
+  }
+
+  .page-title {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+  }
+  .page-sub {
+    margin-top: 0.25rem;
+    font-size: 14px;
+    color: #94a3b8;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 1rem;
+    border: 1px solid #1e293b;
+    background-color: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 1rem 1.25rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35);
+    color: #f1f5f9;
+  }
+  .stat-ico {
+    display: grid;
+    height: 3rem;
+    width: 3rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.75rem;
+  }
+
+  .label {
+    margin-bottom: 0.375rem;
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+  .input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid #334155;
+    background-color: rgba(2, 6, 23, 0.7);
+    padding: 0.625rem 0.875rem;
+    font-size: 14px;
+    color: #ffffff;
+    outline: none;
+    transition: all 0.15s ease-in-out;
+  }
+  .input::placeholder {
+    color: #64748b;
+  }
+  .input:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: #10b981;
+    padding: 0.625rem 1.25rem;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    transition: all 0.15s ease-in-out;
+  }
+  .btn:hover {
+    background-color: #059669;
+    color: #ffffff;
+  }
+  .btn:active {
+    transform: scale(0.99);
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid #334155;
+    background-color: rgba(30, 41, 59, 0.8);
+    padding: 0.625rem 1rem;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #cbd5e1;
+    transition: all 0.15s ease-in-out;
+  }
+  .btn-ghost:hover {
+    border-color: #475569;
+    background-color: #334155;
+    color: #ffffff;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+  }
+
+  .tbl {
+    width: 100%;
+    text-align: left;
+    font-size: 13.5px;
+  }
+  .tbl thead th {
+    border-bottom: 1px solid #1e293b;
+    background-color: rgba(2, 6, 23, 0.7);
+    padding: 0.75rem 1.25rem;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+  .tbl tbody td {
+    border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+    padding: 0.875rem 1.25rem;
+    color: #cbd5e1;
+  }
+  .tbl tbody tr:hover {
+    background-color: rgba(30, 41, 59, 0.5);
+  }
+  .empty {
+    padding: 3rem 1.25rem;
+    text-align: center;
+    font-size: 13.5px;
+    color: #94a3b8;
+  }
+
+  /* Universal Dark-Mode Legibility & Text Contrast Guard */
+  .text-slate-900,
+  .text-slate-800,
+  .text-gray-900,
+  .text-gray-800,
+  .text-ink-900,
+  .text-ink-800 {
+    color: #ffffff !important;
+  }
+  .text-slate-700,
+  .text-gray-700,
+  .text-ink-700 {
+    color: #e2e8f0 !important;
+  }
+  .text-slate-600,
+  .text-gray-600 {
+    color: #cbd5e1 !important;
+  }
+  .text-brand-900,
+  .text-brand-800 {
+    color: #ffffff !important;
+  }
+  .text-brand-700,
+  .text-brand-600 {
+    color: #34d399 !important;
+  }
+
+  /* Stat & KPI Cards Typography */
+  .stat p.font-extrabold,
+  .stat p.font-bold,
+  .stat .font-display {
+    color: #ffffff !important;
+  }
+
+  /* Table Cell Strong Text */
+  .tbl tbody td span.font-semibold,
+  .tbl tbody td.font-semibold,
+  .tbl tbody td.font-bold,
+  .tbl tbody td.font-mono {
+    color: #f8fafc !important;
+  }
+
+  /* Status Chips on Dark Theme */
+  .chip.bg-emerald-100 {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  }
+  .chip.bg-rose-100 {
+    background-color: rgba(244, 63, 94, 0.2) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+  }
+  .chip.bg-amber-100 {
+    background-color: rgba(245, 158, 11, 0.2) !important;
+    color: #fcd34d !important;
+    border: 1px solid rgba(245, 158, 11, 0.35) !important;
+  }
+  .chip.bg-sky-100, .chip.bg-indigo-100 {
+    background-color: rgba(14, 165, 233, 0.2) !important;
+    color: #7dd3fc !important;
+    border: 1px solid rgba(14, 165, 233, 0.35) !important;
+  }
+  .chip.bg-slate-100 {
+    background-color: rgba(51, 65, 85, 0.6) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(71, 85, 105, 0.5) !important;
+  }
+  .chip.bg-brand-50, .chip.bg-brand-100 {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  }
+  .chip.bg-brand-700 {
+    background-color: #059669 !important;
+    color: #ffffff !important;
   }
 </style>
 </head>
 
-<body class="h-full bg-slate-50 font-body text-slate-700 antialiased">
+<body class="h-full bg-slate-950 font-body text-slate-200 antialiased">
 
-<!-- ── Top bar ───────────────────────────────────────────────── -->
-<header class="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between bg-brand-800 px-4 sm:px-6">
+<!-- Top bar -->
+<header class="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between gap-4 px-4 sm:px-6" style="background-color: #0d1524; border-bottom: 1px solid #1e293b;">
   <div class="flex items-center gap-3">
     <button id="menuBtn" class="grid h-9 w-9 place-items-center rounded-lg text-white/80 hover:bg-white/10 lg:hidden">
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <img src="{{ jstu.LOGO_URL }}" alt="{{ jstu.SHORT_NAME }} logo"
-         class="h-11 w-11 shrink-0 rounded-xl bg-white/95 object-contain p-1">
+         class="logo-crest h-11 w-11 shrink-0 rounded-xl bg-white/95 object-contain p-1 shadow-sm"
+         width="44" height="44" style="width: 44px; height: 44px; max-width: 44px; max-height: 44px;">
     <div class="leading-tight">
-      <p class="font-display text-[15px] font-bold text-white sm:text-[19px]">Jamalpur Science and Technology University</p>
-      <p class="text-[12px] font-medium text-brand-100">Student Panel</p>
+      <div class="flex items-center gap-2">
+        <p class="font-display text-[15px] font-bold text-white sm:text-[18px]">Jamalpur Science and Technology University</p>
+        <span class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-400 xl:inline-flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Portal
+        </span>
+      </div>
+      <p class="text-[12px] font-semibold" style="color: #34d399;">
+        Student Portal
+      </p>
     </div>
   </div>
 
@@ -86,26 +379,27 @@ tailwind.config = {
         {% if request.user.avatar_url %}
         <img src="{{ request.user.avatar_url }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover">
         {% else %}
-        <span class="grid h-10 w-10 place-items-center rounded-full bg-brand-100 font-display text-[13px] font-bold text-brand-800">{{ request.user.initials }}</span>
+        <span class="grid h-10 w-10 place-items-center rounded-full font-display text-[13px] font-extrabold" style="background-color: #10b981; color: #0f172a;">{{ request.user.initials }}</span>
         {% endif %}
         <span class="hidden text-left leading-tight sm:block">
           <span class="block font-display text-[13.5px] font-bold text-white">{{ request.user.display_name }}</span>
-          <span class="block text-[11.5px] text-brand-100">ID: {{ student.student_id }}</span>
+          <span class="block text-[11.5px] text-emerald-400">ID: {{ student.student_id }}</span>
         </span>
         <svg class="h-4 w-4 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div id="userMenu" class="absolute right-0 mt-2 hidden w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl">
-        <a href="{% url 'studentpanel:profile' %}" class="block px-4 py-2.5 text-[13.5px] font-medium text-slate-600 hover:bg-slate-50">My profile</a>
-        <a href="{% url 'studentpanel:id_card' %}" class="block px-4 py-2.5 text-[13.5px] font-medium text-slate-600 hover:bg-slate-50">Digital ID card</a>
-        <div class="my-1 border-t border-slate-100"></div>
-        <a href="{% url 'accounts:sign_out' %}" class="block px-4 py-2.5 text-[13.5px] font-semibold text-rose-600 hover:bg-rose-50">Sign out</a>
+      <div id="userMenu" class="absolute right-0 mt-2 hidden w-56 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 py-1.5 shadow-2xl backdrop-blur-md">
+        <a href="{% url 'studentpanel:profile' %}" class="block px-4 py-2.5 text-[13.5px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white">My profile</a>
+        <a href="{% url 'studentpanel:id_card' %}" class="block px-4 py-2.5 text-[13.5px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white">Digital ID card</a>
+        <a href="{% url 'studentpanel:admit_card' %}" class="block px-4 py-2.5 text-[13.5px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white">Examination admit card</a>
+        <div class="my-1 border-t border-slate-800"></div>
+        <a href="{% url 'accounts:sign_out' %}" class="block px-4 py-2.5 text-[13.5px] font-semibold text-rose-400 hover:bg-rose-500/10">Sign out</a>
       </div>
     </div>
   </div>
 </header>
 
-<!-- ── Left sidebar ──────────────────────────────────────────── -->
-<aside id="sidebar" class="fixed left-0 top-[72px] z-30 h-[calc(100%-72px)] w-[260px] -translate-x-full overflow-y-auto border-r border-slate-200 bg-white pb-6 transition-transform lg:translate-x-0">
+<!-- Left sidebar -->
+<aside id="sidebar" class="fixed left-0 top-[72px] z-30 h-[calc(100%-72px)] w-[260px] -translate-x-full overflow-y-auto pb-6 transition-transform lg:translate-x-0" style="background-color: #0d1524; border-right: 1px solid #1e293b;">
   <nav class="pt-4 text-[13.5px]">
     <a href="{% url 'studentpanel:dashboard' %}" class="nav-link {% if active == 'dashboard' %}active{% endif %}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg> Dashboard</a>
@@ -139,6 +433,11 @@ tailwind.config = {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg> My enrollments</a>
     <a href="{% url 'studentpanel:invoices' %}" class="nav-link {% if active == 'invoices' %}active{% endif %}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></svg> Payment invoice</a>
+    <a href="{% url 'studentpanel:applications' %}" class="nav-link {% if active == 'applications' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+      Applications
+      <span class="ml-auto rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">Services</span>
+    </a>
 
     <p class="nav-group">Engagement</p>
     <a href="{% url 'studentpanel:complaints' %}" class="nav-link {% if active == 'complaints' %}active{% endif %}">
@@ -150,23 +449,23 @@ tailwind.config = {
   </nav>
 
   <div class="mx-3 mt-6">
-    <a href="{% url 'studentpanel:support' %}" class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 py-3 font-display text-[13.5px] font-bold text-white transition hover:bg-brand-800">
+    <a href="{% url 'studentpanel:support' %}" class="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-display text-[13.5px] font-bold text-white transition hover:bg-white/10" style="border: 1px solid rgba(255, 255, 255, 0.15);">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 18 0v5a3 3 0 0 1-3 3h-2"/><rect x="2" y="12" width="4" height="6" rx="1.5"/><rect x="18" y="12" width="4" height="6" rx="1.5"/></svg>
       Help &amp; support</a>
   </div>
 </aside>
 
-<div id="scrim" class="fixed inset-0 z-20 hidden bg-slate-900/40 lg:hidden"></div>
+<div id="scrim" class="fixed inset-0 z-20 hidden bg-slate-950/60 lg:hidden"></div>
 
-<!-- ── Content ───────────────────────────────────────────────── -->
+<!-- Content -->
 <main class="pattern-bg flex min-h-screen flex-col pt-[72px] lg:pl-[260px]">
   <div class="flex-1 px-4 py-6 sm:px-7">
     {% if messages %}
       {% for m in messages %}
-      <div class="mb-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-[13.5px] font-medium
-                  {% if m.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-700
-                  {% elif m.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
-                  {% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">
+      <div class="mb-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-[13.5px] font-medium backdrop-blur-md
+                  {% if m.tags == 'error' %}border-rose-500/30 bg-rose-950/60 text-rose-300
+                  {% elif m.tags == 'warning' %}border-amber-500/30 bg-amber-950/60 text-amber-300
+                  {% else %}border-emerald-500/30 bg-emerald-950/60 text-emerald-300{% endif %}">
         <svg class="mt-px h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
         <span>{{ m }}</span>
       </div>
@@ -176,7 +475,7 @@ tailwind.config = {
     {% block content %}{% endblock %}
   </div>
 
-  <footer class="mt-6 border-t border-slate-200 bg-white px-6 py-4 text-center text-[12.5px] text-slate-400 sm:flex sm:justify-between">
+  <footer class="mt-6 border-t border-slate-800 bg-slate-950/85 backdrop-blur-md px-6 py-4 text-center text-[12.5px] text-slate-400 sm:flex sm:justify-between">
     <span>&copy; {% now "Y" %} Jamalpur Science and Technology University (JSTU). All rights reserved.</span>
     <span>Powered by ICT Cell, JSTU</span>
   </footer>

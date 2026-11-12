@@ -68,16 +68,16 @@
     {% else %}
     <div class="px-5 py-6">
       <ol class="mb-5 grid gap-3 sm:grid-cols-3">
-        <li class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
-          <p class="font-display text-[11px] font-bold uppercase tracking-wider text-brand-700">Step 1</p>
-          <p class="mt-1 text-[12.5px] leading-relaxed text-slate-600">Pay <b>BDT {{ fillup.amount|floatformat:0 }}</b> against invoice
-            <span class="font-mono">{{ fillup.invoice_no }}</span> at the bank counter.</p></li>
-        <li class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
-          <p class="font-display text-[11px] font-bold uppercase tracking-wider text-brand-700">Step 2</p>
-          <p class="mt-1 text-[12.5px] leading-relaxed text-slate-600">Photograph or scan the stamped slip and upload it here.</p></li>
-        <li class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
-          <p class="font-display text-[11px] font-bold uppercase tracking-wider text-brand-700">Step 3</p>
-          <p class="mt-1 text-[12.5px] leading-relaxed text-slate-600">Accounts verifies it and your form is approved.</p></li>
+        <li class="rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-3">
+          <p class="font-display text-[11px] font-bold uppercase tracking-wider text-emerald-400">Step 1</p>
+          <p class="mt-1 text-[12.5px] leading-relaxed text-slate-300">Pay <b>BDT {{ fillup.amount|floatformat:0 }}</b> against invoice
+            <span class="font-mono text-emerald-300">{{ fillup.invoice_no }}</span> at the bank counter.</p></li>
+        <li class="rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-3">
+          <p class="font-display text-[11px] font-bold uppercase tracking-wider text-emerald-400">Step 2</p>
+          <p class="mt-1 text-[12.5px] leading-relaxed text-slate-300">Photograph or scan the stamped slip and upload it here.</p></li>
+        <li class="rounded-xl border border-slate-800 bg-slate-900/90 px-4 py-3">
+          <p class="font-display text-[11px] font-bold uppercase tracking-wider text-emerald-400">Step 3</p>
+          <p class="mt-1 text-[12.5px] leading-relaxed text-slate-300">Accounts verifies it and your form is approved.</p></li>
       </ol>
       {% include "studentpanel/_receipt_form.html" %}
     </div>
@@ -85,23 +85,23 @@
   </section>
 
   <section class="card lg:self-start">
-    <div class="card-head"><h2 class="card-title">Invoice</h2></div>
+    <div class="card-head"><h2 class="card-title text-white">Invoice</h2></div>
     <dl class="space-y-4 px-5 py-5">
       <div><dt class="label">Examination</dt>
-        <dd class="text-[14px] font-semibold text-slate-800">{{ fillup.deadline.exam_title }}</dd></div>
+        <dd class="text-[14px] font-semibold text-white">{{ fillup.deadline.exam_title }}</dd></div>
       <div><dt class="label">Invoice no.</dt>
-        <dd class="font-mono text-[14px] font-semibold text-slate-800">{{ fillup.invoice_no }}</dd></div>
+        <dd class="font-mono text-[14px] font-semibold text-white">{{ fillup.invoice_no }}</dd></div>
       <div><dt class="label">Amount</dt>
-        <dd class="text-[14px] font-bold text-brand-700">BDT {{ fillup.amount|floatformat:0 }}
-          {% if fillup.is_late %}<span class="chip ml-1 bg-amber-100 text-amber-700">Late</span>{% endif %}</dd></div>
+        <dd class="text-[14px] font-bold text-emerald-400">BDT {{ fillup.amount|floatformat:0 }}
+          {% if fillup.is_late %}<span class="chip ml-1 bg-amber-500/20 text-amber-300 border border-amber-500/30">Late</span>{% endif %}</dd></div>
       <div><dt class="label">Courses listed</dt>
-        <dd class="text-[14px] font-semibold text-slate-800">{{ fillup.courses.count }}</dd></div>
+        <dd class="text-[14px] font-semibold text-white">{{ fillup.courses.count }}</dd></div>
       <div><dt class="label">Payment status</dt>
-        <dd><span class="chip {% if fillup.payment_status == 'PAID' %}bg-emerald-100 text-emerald-700{% else %}bg-rose-100 text-rose-700{% endif %}">{{ fillup.get_payment_status_display }}</span></dd></div>
+        <dd><span class="chip {% if fillup.payment_status == 'PAID' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% else %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% endif %} font-bold">{{ fillup.get_payment_status_display }}</span></dd></div>
       <div><dt class="label">Approval</dt>
-        <dd><span class="chip bg-{{ fillup.state_tone }}-100 text-{{ fillup.state_tone }}-700">{{ fillup.get_approval_status_display }}</span></dd></div>
+        <dd><span class="chip bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">{{ fillup.get_approval_status_display }}</span></dd></div>
     </dl>
-    <div class="flex gap-2 border-t border-slate-100 px-5 py-4">
+    <div class="flex gap-2 border-t border-slate-800 px-5 py-4">
       <a href="{% url 'studentpanel:form_fillup_action' fillup.deadline.pk %}" class="btn-ghost">View form</a>
       <a href="{% url 'studentpanel:form_fillup' %}" class="btn">Back to fill-up</a>
     </div>

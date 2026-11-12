@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}হল প্রাধ্যক্ষ প্যানেল{% endblock %} &middot; JSTU ERP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        body: ['"Hind Siliguri"', 'Inter', 'system-ui', 'sans-serif'],
+      },
+    },
+  },
+};
+</script>
+<style>
+  body {
+    background-color: #070c18;
+    color: #e2e8f0;
+  }
+  .mesh-bg {
+    background-color: #070c18;
+    background-image: 
+      radial-gradient(at 15% 15%, rgba(30, 58, 138, 0.12) 0px, transparent 40%),
+      radial-gradient(at 85% 15%, rgba(14, 165, 233, 0.08) 0px, transparent 35%);
+    background-attachment: fixed;
+  }
+</style>
+</head>
+
+<body class="h-full mesh-bg font-body text-slate-200 antialiased">
+
+<!-- Top Executive Header (Calm Dark Navy with Normal Light Effect like Chairman Panel) -->
+<header class="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between gap-4 bg-[#080e1d]/95 backdrop-blur-md px-4 sm:px-6 shadow-md border-b border-slate-800">
+  <div class="flex items-center gap-3">
+    <button id="menuBtn" class="grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-slate-300 hover:bg-white/10 lg:hidden transition">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href="{% url 'provostpanel:dashboard' %}" class="flex items-center gap-3 transition hover:opacity-95">
+      <img src="{{ jstu.LOGO_URL|default:'https://i.postimg.cc/k4bT0z3Z/jstu-logo.png' }}" alt="JSTU Logo"
+           class="h-11 w-11 rounded-xl bg-white p-1 object-contain shadow-md ring-1 ring-white/30">
+      <div>
+        <p class="font-display text-[15px] font-extrabold leading-tight text-white tracking-tight flex items-center gap-2">
+          <span>{{ jstu.SHORT_NAME|default:'JSTU' }} &bull; হল প্রভোস্ট/প্রাধ্যক্ষ প্যানেল</span>
+          <span class="rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 text-[10px] px-2.5 py-0.5 border border-emerald-500/40 font-bold uppercase tracking-wider shadow-sm">
+            Office of Hall Provost
+          </span>
+        </p>
+        <p class="text-[11.5px] text-blue-300/80">{{ hall.name|default:"বঙ্গবন্ধু শেখ মুজিবুর রহমান হল" }}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <!-- Certificate Clearance Quick Alert Badge -->
+    <a href="{% url 'provostpanel:applications' %}?status=pending"
+       class="relative hidden sm:flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-950 to-indigo-950 hover:from-blue-900 hover:to-indigo-900 px-3.5 py-2 text-[12px] font-bold text-white border border-blue-500/30 shadow-md transition">
+      <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+      <span>ছাড়পত্র আবেদন কিউ</span>
+      {% if pending_apps_count > 0 %}
+      <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-md shadow-rose-500/40 animate-pulse">{{ pending_apps_count }}</span>
+      {% endif %}
+    </a>
+
+    <!-- User Profile Dropdown / Pill -->
+    <div class="flex items-center gap-3 border-l border-blue-900/60 pl-3.5">
+      <div class="text-right hidden md:block leading-tight">
+        <p class="text-[13px] font-bold text-white">{{ request.user.display_name }}</p>
+        <p class="text-[11px] text-blue-300">হল প্রাধ্যক্ষ</p>
+      </div>
+      <div class="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 border border-blue-400/40 grid place-items-center text-white font-extrabold text-sm shadow-md overflow-hidden">
+        {% if request.user.avatar_url %}
+          <img src="{{ request.user.avatar_url }}" alt="{{ request.user.display_name }}" class="h-full w-full object-cover">
+        {% else %}
+          <span>{{ request.user.initials }}</span>
+        {% endif %}
+      </div>
+      <form action="{% url 'accounts:sign_out' %}" method="post" class="inline">
+        {% csrf_token %}
+        <button type="submit" title="লগআউট"
+                class="grid h-9 w-9 place-items-center rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<!-- Main Sidebar Navigation -->
+<aside id="sidebar"
+       class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col justify-between border-r border-slate-800 bg-[#080e1d] pt-[72px] shadow-lg transition-transform duration-200 -translate-x-full lg:translate-x-0">
+  <nav class="py-4 space-y-1 overflow-y-auto">
+    <p class="px-5 pb-1.5 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">প্রশাসন ও সেবা &bull; প্রাধ্যক্ষ অফিস</p>
+
+    <a href="{% url 'provostpanel:dashboard' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'dashboard' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'dashboard' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>ড্যাশবোর্ড (Dashboard)</span>
+    </a>
+
+    <a href="{% url 'provostpanel:exam_clearances' %}"
+       class="mx-3 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'exam_clearances' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <div class="flex items-center gap-3">
+        <svg class="h-4 w-4 {% if active == 'exam_clearances' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>পরীক্ষা ফরম ক্লিয়ারেন্স</span>
+      </div>
+      {% if pending_exam_clearances_count > 0 %}
+      <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-md shadow-rose-500/40">
+        {{ pending_exam_clearances_count }}
+      </span>
+      {% endif %}
+    </a>
+
+    <a href="{% url 'provostpanel:applications' %}"
+       class="mx-3 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'applications' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <div class="flex items-center gap-3">
+        <svg class="h-4 w-4 {% if active == 'applications' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        <span>সনদ ও ছাড়পত্র ক্লিয়ারেন্স</span>
+      </div>
+      {% if pending_apps_count > 0 %}
+      <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-md shadow-rose-500/40">
+        {{ pending_apps_count }}
+      </span>
+      {% endif %}
+    </a>
+
+    <a href="{% url 'provostpanel:residents' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'residents' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'residents' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>হল শিক্ষার্থী ও আবাসিক তালিকা</span>
+    </a>
+
+    <a href="{% url 'provostpanel:rooms' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'rooms' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'rooms' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 4v16"/><path d="M14 10h.01"/><path d="M14 14h.01"/></svg>
+      <span>হল কক্ষ ও সিট বণ্টন</span>
+    </a>
+
+    <a href="{% url 'provostpanel:signature' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'signature' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'signature' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>ডিজিটাল স্বাক্ষর ও সিল</span>
+    </a>
+
+    <p class="px-5 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-wider text-slate-400">অ্যাকাউন্ট সেটিংস</p>
+
+    <a href="{% url 'provostpanel:profile' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'profile' %}bg-blue-600/20 text-blue-300 font-bold border border-blue-500/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'profile' %}text-blue-400{% else %}text-slate-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+      <span>প্রাধ্যক্ষ প্রোফাইল</span>
+    </a>
+  </nav>
+
+  <div class="p-4 border-t border-slate-800 bg-[#060a14]">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5">
+      <p class="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">আবাসিক হল কোড</p>
+      <p class="text-[13px] font-extrabold text-white mt-0.5">{{ hall.name }} ({{ hall.code }})</p>
+      <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+        <span>{{ hall.get_gender_display|default:"ছাত্র হল" }}</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Page Content -->
+<main class="min-h-screen pt-[72px] lg:pl-64">
+  <div class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    {% if messages %}
+    <div class="mb-5 space-y-2">
+      {% for m in messages %}
+      <div class="flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-[13px] font-medium shadow-lg backdrop-blur-md
+                  {% if m.tags == 'success' %}border-emerald-500/40 bg-emerald-950/70 text-emerald-200
+                  {% elif m.tags == 'warning' %}border-amber-500/40 bg-amber-950/70 text-amber-200
+                  {% elif m.tags == 'error' %}border-rose-500/40 bg-rose-950/70 text-rose-200
+                  {% else %}border-sky-500/40 bg-sky-950/70 text-sky-200{% endif %}">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ m }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('-translate-x-full');
+    });
+  }
+</script>
+
+</body>
+</html>
