@@ -19,6 +19,12 @@ YEAR_CHOICES = [(n, f"{n}{YEAR_SUFFIX.get(n, 'th')} Year") for n in range(1, 5)]
 NOTICE_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "webp"]
 NOTICE_IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp")
 
+def to_bn_digits(val):
+    if val is None:
+        return ""
+    trans = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+    return str(val).translate(trans)
+
 # Proof of payment a student uploads: a phone photo of the bank slip, a scan,
 # or the PDF an online transfer produces.
 RECEIPT_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "webp"]
@@ -141,6 +147,29 @@ class Student(models.Model):
     def department(self):
         return self.program.department
 
+    @property
+    def student_id_bn(self):
+        return to_bn_digits(self.student_id)
+
+    @property
+    def session_bn(self):
+        return to_bn_digits(self.session) if self.session else to_bn_digits(f"{self.batch_year}-{self.batch_year+1}")
+
+    @property
+    def dept_name_bn(self):
+        if not self.program or not self.program.department:
+            return "কম্পিউটার সায়েন্স এন্ড ইঞ্জিনিয়ারিং"
+        dept_name = self.program.department.name
+        name_map = {
+            "Computer Science and Engineering": "কম্পিউটার সায়েন্স এন্ড ইঞ্জিনিয়ারিং",
+            "Electrical and Electronic Engineering": "ইলেকট্রিক্যাল এন্ড ইলেকট্রনিক ইঞ্জিনিয়ারিং",
+            "Civil Engineering": "পুরকৌশল",
+            "Mathematics": "গণিত",
+            "Physics": "পদার্থবিজ্ঞান",
+            "Chemistry": "রসায়ন",
+        }
+        return name_map.get(dept_name, dept_name)
+
     def _guardian_if(self, *relations):
         """The guardian's name when the recorded relation matches."""
         if self.guardian_relation.strip().lower() in relations:
@@ -219,6 +248,17 @@ class Student(models.Model):
             total += credit * float(row.gpa)
         return round(total / credits, 2) if credits else 0.00
 
+    @property
+    def hall(self):
+        if hasattr(self, "hall_record") and self.hall_record:
+            return self.hall_record.hall
+        return None
+
+    @property
+    def hall_name(self):
+        h = self.hall
+        return h.name if h else "বঙ্গবন্ধু শেখ মুজিবুর রহমান হল"
+
 
 class Teacher(models.Model):
     class Designation(models.TextChoices):
@@ -238,6 +278,11 @@ class Teacher(models.Model):
     office_room = models.CharField(max_length=60, blank=True)
     specialization = models.CharField(max_length=160, blank=True)
     photo_url = models.URLField(blank=True)
+    is_chairman = models.BooleanField("is department chairman", default=False)
+    is_provost = models.BooleanField("is hall provost", default=False)
+    provost_hall = models.CharField("provost hall name", max_length=150, blank=True, default="বঙ্গবন্ধু শেখ মুজিবুর রহমান হল")
+    signature = models.FileField(upload_to="teachers/signatures/", blank=True, null=True)
+    official_seal = models.CharField(max_length=200, blank=True, default="চেয়ারম্যান, কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং বিভাগ")
 
     class Meta:
         ordering = ["employee_id"]
@@ -309,6 +354,16 @@ class CourseOffer(models.Model):
         return f"{self.year}{YEAR_SUFFIX.get(self.year, 'th')} Year"
 
     @property
+    def exam_title_bn(self):
+        yr_map = {1: "১ম", 2: "২য়", 3: "৩য়", 4: "৪র্থ"}
+        sem_map = {1: "১ম", 2: "২য়"}
+        yr_str = yr_map.get(self.year, f"{to_bn_digits(self.year)}র্থ")
+        sem_str = sem_map.get(self.semester, f"{to_bn_digits(self.semester)}র্থ")
+        cal_yr_bn = to_bn_digits(self.calendar_year)
+        lvl_str = "বিএসসি (সম্মান)" if self.level == "BSC" else ("এম.এস." if self.level == "MS" else "পিএইচডি")
+        return f"{lvl_str} {yr_str} বর্ষ {sem_str} সেমিস্টার চূড়ান্ত পরীক্ষা {cal_yr_bn}"
+
+    @property
     def enrolled_count(self):
         return self.enrollments.filter(status=Enrollment.Status.ENROLLED).count()
 
@@ -353,6 +408,16 @@ class EnrollmentDeadline(models.Model):
     def year_label(self):
         """1 -> '1st Year', 2 -> '2nd Year', ..."""
         return f"{self.year}{YEAR_SUFFIX.get(self.year, 'th')} Year"
+
+    @property
+    def exam_title_bn(self):
+        yr_map = {1: "১ম", 2: "২য়", 3: "৩য়", 4: "৪র্থ"}
+        sem_map = {1: "১ম", 2: "২য়"}
+        yr_str = yr_map.get(self.year, f"{to_bn_digits(self.year)}র্থ")
+        sem_str = sem_map.get(self.semester, f"{to_bn_digits(self.semester)}র্থ")
+        cal_yr_bn = to_bn_digits(self.calendar_year)
+        lvl_str = "বিএসসি (সম্মান)" if self.level == "BSC" else ("এম.এস." if self.level == "MS" else "পিএইচডি")
+        return f"{lvl_str} {yr_str} বর্ষ {sem_str} সেমিস্টার চূড়ান্ত পরীক্ষা {cal_yr_bn}"
 
     @property
     def notice_is_image(self):
@@ -529,10 +594,13 @@ class FormFillup(models.Model):
         IMPROVEMENT = "IMPROVEMENT", "মান উন্নয়ন"
 
     class ApprovalStatus(models.TextChoices):
-        PENDING = "PENDING", "Pending semester"
-        ACCOUNTS = "ACCOUNTS", "Accounts seen pending"
-        APPROVED = "APPROVED", "Approved semester"
-        FINAL = "FINAL", "Final approval"
+        PENDING = "PENDING", "Pending payment / submission"
+        ACCOUNTS = "ACCOUNTS", "Fee verification"
+        PROVOST = "PROVOST", "Hall Provost clearance"
+        CHAIRMAN = "CHAIRMAN", "Chairman recommendation"
+        REGISTRAR = "REGISTRAR", "Registrar/Exam Controller review"
+        APPROVED = "APPROVED", "Approved for exam"
+        FINAL = "FINAL", "Admit card issued"
         HELD = "HELD", "Held"
         REJECTED = "REJECTED", "Rejected"
 
@@ -543,7 +611,7 @@ class FormFillup(models.Model):
     amount = models.DecimalField(max_digits=8, decimal_places=2, default=3500)
     payment_status = models.CharField(max_length=8, choices=PaymentStatus.choices,
                                       default=PaymentStatus.UNPAID)
-    approval_status = models.CharField(max_length=10, choices=ApprovalStatus.choices,
+    approval_status = models.CharField(max_length=16, choices=ApprovalStatus.choices,
                                        default=ApprovalStatus.PENDING)
     is_late = models.BooleanField(default=False)
     applied_at = models.DateTimeField(auto_now_add=True)
@@ -560,6 +628,28 @@ class FormFillup(models.Model):
     is_submitted = models.BooleanField(default=False,
                                        help_text="Marked done; awaiting payment.")
 
+    # 1. Hall Provost Endorsement & Signature
+    provost_status = models.CharField(max_length=12, default="PENDING")
+    provost_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="provost_cleared_fillups")
+    provost_cleared_at = models.DateTimeField(null=True, blank=True)
+    provost_signature = models.FileField(upload_to="fillup/signatures/provost/", blank=True, null=True)
+    provost_seal = models.CharField(max_length=255, blank=True)
+    provost_remarks = models.CharField(max_length=255, blank=True)
+
+    # 2. Department Chairman Endorsement & Signature
+    chairman_status = models.CharField(max_length=12, default="PENDING")
+    chairman_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="chairman_cleared_fillups")
+    chairman_cleared_at = models.DateTimeField(null=True, blank=True)
+    chairman_signature = models.FileField(upload_to="fillup/signatures/chairman/", blank=True, null=True)
+    chairman_seal = models.CharField(max_length=255, blank=True)
+    chairman_remarks = models.CharField(max_length=255, blank=True)
+
+    # 3. Registrar / Exam Controller Final Clearance
+    admin_status = models.CharField(max_length=12, default="PENDING")
+    admin_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="admin_cleared_fillups")
+    admin_cleared_at = models.DateTimeField(null=True, blank=True)
+    admin_remarks = models.CharField(max_length=255, blank=True)
+
     class Meta:
         ordering = ["-applied_at"]
         unique_together = ("student", "deadline")
@@ -574,15 +664,63 @@ class FormFillup(models.Model):
         return self.approval_status in (self.ApprovalStatus.APPROVED,
                                         self.ApprovalStatus.FINAL)
 
-    def ensure_admit_card(self):
-        """Raise the admit card for an approved application.
+    @property
+    def has_all_signatures(self):
+        """True if both Hall Provost and Department Chairman have endorsed and signed."""
+        return self.provost_status == "APPROVED" and self.chairman_status == "APPROVED"
 
-        Called wherever approval is granted, so the card exists the moment the
-        Registrar approves rather than only after a separate bulk run. The
-        serial is derived from the window and the student, both of which are
-        already unique together, so re-running this never mints a duplicate.
-        Returns (card, created); (None, False) while still unapproved.
-        """
+    @property
+    def provost_signature_url(self):
+        if self.provost_signature:
+            try:
+                return self.provost_signature.url
+            except Exception:
+                pass
+        if self.provost_by and hasattr(self.provost_by, "teacher") and self.provost_by.teacher.signature:
+            try:
+                return self.provost_by.teacher.signature.url
+            except Exception:
+                pass
+        return ""
+
+    @property
+    def chairman_signature_url(self):
+        if self.chairman_signature:
+            try:
+                return self.chairman_signature.url
+            except Exception:
+                pass
+        if self.chairman_by and hasattr(self.chairman_by, "teacher") and self.chairman_by.teacher.signature:
+            try:
+                return self.chairman_by.teacher.signature.url
+            except Exception:
+                pass
+        return ""
+
+    @property
+    def display_invoice_no(self):
+        if self.invoice_no:
+            return self.invoice_no
+        applied = self.applied_at or timezone.now()
+        return f"JSTU-{applied:%Y%m}-{self.pk + 10000}"
+
+    def save(self, *args, **kwargs):
+        if not self.invoice_no:
+            import random
+            from django.utils import timezone
+            applied = self.applied_at or timezone.now()
+            new_inv = f"JSTU-{applied:%Y%m}-{random.randint(10000, 99999)}"
+            while FormFillup.objects.filter(invoice_no=new_inv).exclude(pk=self.pk).exists():
+                new_inv = f"JSTU-{applied:%Y%m}-{random.randint(10000, 99999)}"
+            self.invoice_no = new_inv
+        super().save(*args, **kwargs)
+
+    @property
+    def admit_card(self):
+        return AdmitCard.objects.filter(student=self.student, deadline=self.deadline).first()
+
+    def ensure_admit_card(self):
+        """Raise the admit card for an approved application."""
         if not self.is_approved:
             return None, False
         return AdmitCard.objects.get_or_create(
@@ -649,6 +787,25 @@ class FeePayment(models.Model):
         return os.path.basename(self.receipt.name) if self.receipt else ""
 
 
+class ExamControllerSetting(models.Model):
+    title = models.CharField(max_length=255, default="পরীক্ষা নিয়ন্ত্রক (অতিরিক্ত দায়িত্ব)")
+    institution = models.CharField(max_length=255, default="জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়")
+    signature = models.FileField(upload_to="controller/signatures/", blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Exam Controller Setting"
+
+    def __str__(self):
+        return f"{self.title} - {self.institution}"
+
+    @classmethod
+    def get_setting(cls):
+        obj, _ = cls.objects.get_or_create(id=1)
+        return obj
+
+
 class AdmitCard(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="admit_cards")
     deadline = models.ForeignKey(EnrollmentDeadline, on_delete=models.CASCADE,
@@ -657,6 +814,16 @@ class AdmitCard(models.Model):
     issue_date = models.DateField(default=timezone.now)
     signed_by = models.CharField(max_length=120, default="Controller of Examinations, JSTU")
     is_released = models.BooleanField(default=False)
+    # Admin Revocation / Cancellation
+    is_revoked = models.BooleanField(default=False)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_reason = models.CharField(max_length=255, blank=True)
+    revoked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="revoked_cards")
+    # Controller of Examinations Digital Endorsement
+    controller_signature = models.FileField(upload_to="admit_cards/signatures/", blank=True, null=True)
+    controller_title = models.CharField(max_length=255, default="পরীক্ষা নিয়ন্ত্রক (অতিরিক্ত দায়িত্ব)")
+    institution_name = models.CharField(max_length=255, default="জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়")
+    controller_signed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-issue_date"]
@@ -666,8 +833,34 @@ class AdmitCard(models.Model):
         return f"{self.serial_no} - {self.student.student_id}"
 
     @property
+    def is_valid(self):
+        """Active and released to student, not revoked."""
+        return self.is_released and not self.is_revoked
+
+    @property
+    def controller_signature_url(self):
+        if self.controller_signature:
+            try:
+                return self.controller_signature.url
+            except Exception:
+                pass
+        setting = ExamControllerSetting.get_setting()
+        if setting and setting.signature:
+            try:
+                return setting.signature.url
+            except Exception:
+                pass
+        return ""
+
+    @property
     def courses(self):
-        return Enrollment.objects.filter(
+        # 1. From student's exam FormFillup
+        fillup = self.student.form_fillups.filter(deadline=self.deadline).prefetch_related("courses__course").first()
+        if fillup and fillup.courses.exists():
+            return fillup.courses.all().select_related("course")
+
+        # 2. From Enrollment records
+        enrolled = Enrollment.objects.filter(
             student=self.student,
             offer__level=self.deadline.level,
             offer__year=self.deadline.year,
@@ -675,3 +868,101 @@ class AdmitCard(models.Model):
             offer__calendar_year=self.deadline.calendar_year,
             status=Enrollment.Status.ENROLLED,
         ).select_related("offer__course")
+        if enrolled.exists():
+            return enrolled
+
+        # 3. From CourseOffer records for this department & deadline
+        offers = CourseOffer.objects.filter(
+            course__department=self.student.program.department,
+            level=self.deadline.level,
+            year=self.deadline.year,
+            semester=self.deadline.semester,
+        ).select_related("course")
+        if offers.exists():
+            return offers
+
+        return CourseOffer.objects.none()
+
+    @property
+    def examinee_type(self):
+        fillup = self.student.form_fillups.filter(deadline=self.deadline).first()
+        if fillup and fillup.examinee_type:
+            return fillup.examinee_type
+        return "REGULAR"
+
+    @property
+    def examinee_type_display(self):
+        fillup = self.student.form_fillups.filter(deadline=self.deadline).first()
+        if fillup and fillup.examinee_type:
+            return fillup.get_examinee_type_display()
+        return "নিয়মিত"
+
+    @property
+    def display_courses(self):
+        # 1. Real courses from student's exam FormFillup
+        fillup = self.student.form_fillups.filter(deadline=self.deadline).prefetch_related("courses__course").first()
+        if fillup and fillup.courses.exists():
+            return [
+                {
+                    "course_code": o.course.course_code,
+                    "title": o.course.title,
+                    "credit": o.course.credit,
+                }
+                for o in fillup.courses.all().order_by("course__course_code")
+            ]
+
+        # 2. Real courses from student's Enrollment records
+        enrolled = list(Enrollment.objects.filter(
+            student=self.student,
+            offer__level=self.deadline.level,
+            offer__year=self.deadline.year,
+            offer__semester=self.deadline.semester,
+            offer__calendar_year=self.deadline.calendar_year,
+            status=Enrollment.Status.ENROLLED,
+        ).select_related("offer__course"))
+        if enrolled:
+            return [
+                {
+                    "course_code": e.offer.course.course_code,
+                    "title": e.offer.course.title,
+                    "credit": e.offer.course.credit,
+                }
+                for e in enrolled
+            ]
+
+        # 3. Real CourseOffer in student's department for this level/year/semester
+        offers = CourseOffer.objects.filter(
+            course__department=self.student.program.department,
+            level=self.deadline.level,
+            year=self.deadline.year,
+            semester=self.deadline.semester,
+        ).select_related("course").order_by("course__course_code")
+        if offers.exists():
+            return [
+                {
+                    "course_code": o.course.course_code,
+                    "title": o.course.title,
+                    "credit": o.course.credit,
+                }
+                for o in offers
+            ]
+
+        # 4. Real Course records in student's department for this year/semester
+        dept_courses = Course.objects.filter(
+            department=self.student.program.department,
+            year=self.deadline.year,
+            semester=self.deadline.semester,
+            is_active=True,
+        ).order_by("course_code")
+        if dept_courses.exists():
+            return [
+                {
+                    "course_code": c.course_code,
+                    "title": c.title,
+                    "credit": c.credit,
+                }
+                for c in dept_courses
+            ]
+
+        # No demo / hardcoded courses - return empty if no real courses exist
+        return []
