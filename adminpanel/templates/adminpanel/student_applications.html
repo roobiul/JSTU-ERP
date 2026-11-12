@@ -1,0 +1,315 @@
+{% extends "adminpanel/base.html" %}
+{% block title %}Student Applications &amp; Certificate Services{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title text-white">Student Applications &amp; Clearance Services</h1>
+    <p class="page-sub text-slate-400">Review certificate withdrawal applications, verify clearance across departments, and configure student services.</p>
+  </div>
+</div>
+
+<!-- Tabs / Sections Grid -->
+<div class="space-y-8">
+
+  <!-- 1. Applications Review Queue -->
+  <div class="card overflow-hidden">
+    <div class="card-head flex-wrap gap-4">
+      <div>
+        <h2 class="card-title flex items-center gap-2">
+          <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+          <span>Submitted Certificate Applications Queue</span>
+        </h2>
+        <p class="text-[12.5px] text-slate-400">Total {{ applications|length }} applications found.</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'adminpanel:student_applications' %}"
+           class="chip px-3 py-1.5 {% if not status_filter and not urgency_filter %}bg-emerald-500 text-slate-950 font-bold{% else %}bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800{% endif %}">
+          All
+        </a>
+        <a href="?urgency=URGENT"
+           class="chip px-3 py-1.5 {% if urgency_filter == 'URGENT' %}bg-amber-500 text-slate-950 font-bold{% else %}bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800{% endif %}">
+          Urgent (3 Days)
+        </a>
+        {% for st_val, st_lbl in status_choices %}
+        <a href="?status={{ st_val }}"
+           class="chip px-3 py-1.5 {% if status_filter == st_val %}bg-emerald-500 text-slate-950 font-bold{% else %}bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800{% endif %}">
+          {{ st_lbl|truncatechars:20 }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Tracking &amp; Student</th>
+            <th>Certificate Type</th>
+            <th>Urgency &amp; Fee</th>
+            <th>Clearance Status (Dept &bull; Hall &bull; Library &bull; Exam)</th>
+            <th>Overall Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applications %}
+          <tr>
+            <td>
+              <div class="font-mono text-[13px] font-bold text-white flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+                {{ a.tracking_no }}
+              </div>
+              <p class="font-semibold text-white mt-0.5">{{ a.name_en }}</p>
+              <p class="text-[11.5px] text-slate-400">ID: {{ a.student_reg_id }} &bull; {{ a.department_name|truncatechars:25 }}</p>
+            </td>
+
+            <td>
+              <p class="font-semibold text-white text-[13px]">{{ a.get_certificate_type_display }}</p>
+              <p class="text-[11px] text-slate-400 font-serif">{{ a.get_reason_type_display|truncatechars:45 }}</p>
+              {% if a.bank_receipt %}
+              <a href="{{ a.bank_receipt.url }}" target="_blank" class="mt-1 inline-flex items-center gap-1 text-[11px] text-sky-400 hover:underline">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                View Bank Receipt
+              </a>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if a.delivery_type == 'URGENT' %}
+              <span class="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-500/30">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                Urgent (3 Days)
+              </span>
+              <p class="text-[11px] font-semibold text-amber-400 mt-1">Fee: BDT {{ a.fee_amount|floatformat:0 }}</p>
+              {% else %}
+              <span class="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300 border border-slate-700">
+                Normal (10 Days)
+              </span>
+              {% endif %}
+            </td>
+
+            <td>
+              <!-- Clearance Status Buttons -->
+              <div class="space-y-1.5 text-[11.5px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Dept:</span>
+                  <span class="font-bold {% if a.dept_clearance_status == 'APPROVED' %}text-emerald-400{% elif a.dept_clearance_status == 'REJECTED' %}text-rose-400{% else %}text-slate-400{% endif %}">
+                    {{ a.get_dept_clearance_status_display }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Hall:</span>
+                  <span class="font-bold {% if a.hall_clearance_status == 'APPROVED' %}text-emerald-400{% elif a.hall_clearance_status == 'REJECTED' %}text-rose-400{% else %}text-slate-400{% endif %}">
+                    {{ a.get_hall_clearance_status_display }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Library:</span>
+                  <span class="font-bold {% if a.library_clearance_status == 'APPROVED' %}text-emerald-400{% elif a.library_clearance_status == 'REJECTED' %}text-rose-400{% else %}text-slate-400{% endif %}">
+                    {{ a.get_library_clearance_status_display }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Exam:</span>
+                  <span class="font-bold {% if a.controller_approval_status == 'APPROVED' %}text-emerald-400{% elif a.controller_approval_status == 'REJECTED' %}text-rose-400{% else %}text-amber-400{% endif %}">
+                    {{ a.get_controller_approval_status_display }}
+                  </span>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold border
+                           {% if a.status == 'APPROVED' %}bg-emerald-500/20 text-emerald-300 border-emerald-500/30
+                           {% elif a.status == 'DELIVERED' %}bg-sky-500/20 text-sky-300 border-sky-500/30
+                           {% elif a.status == 'REJECTED' %}bg-rose-500/20 text-rose-300 border-rose-500/30
+                           {% elif a.status == 'IN_CLEARANCE' %}bg-amber-500/20 text-amber-300 border-amber-500/30
+                           {% else %}bg-slate-800 text-slate-300 border-slate-700{% endif %}">
+                {{ a.get_status_display }}
+              </span>
+            </td>
+
+            <td class="text-right">
+              <div class="flex items-center justify-end gap-2">
+                <!-- Manage Clearance Dialog Trigger -->
+                <button type="button" onclick="openClearanceModal('{{ a.id }}', '{{ a.tracking_no }}', '{{ a.name_en|escapejs }}', '{{ a.dept_clearance_status }}', '{{ a.hall_clearance_status }}', '{{ a.library_clearance_status }}', '{{ a.controller_approval_status }}', '{{ a.status }}')"
+                        class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11.5px] font-semibold text-white transition hover:bg-slate-700 hover:border-slate-600">
+                  Manage Clearance
+                </button>
+                <a href="{% url 'studentpanel:certificate_application_detail' a.pk %}" target="_blank"
+                   class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11.5px] font-bold text-emerald-300 transition hover:bg-emerald-500/20"
+                   title="View official printable sheet">
+                  Print Sheet
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="empty">
+              No student applications found matching the filter.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. Application Services Configured by Admin / Registrar -->
+  <div class="card overflow-hidden">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title flex items-center gap-2">
+          <svg class="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Admin / Registrar Set Service Options (Visible to Students)</span>
+        </h2>
+        <p class="text-[12.5px] text-slate-400">Configure which application types and forms appear in the student panel, set standard &amp; urgent turnaround days, and fees.</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Service Option</th>
+            <th>Managing Office</th>
+            <th>Regular Fee &amp; Days</th>
+            <th>Urgent Fee &amp; Days</th>
+            <th>Visibility Status</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for opt in service_options %}
+          <tr>
+            <td>
+              <p class="font-bold text-white text-[13.5px]">{{ opt.title }}</p>
+              <p class="text-[12px] text-emerald-400 font-serif">{{ opt.title_bn }}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5 font-mono">Code: {{ opt.code }}</p>
+            </td>
+
+            <td>
+              <span class="rounded bg-slate-800 px-2 py-0.5 text-[11.5px] font-semibold text-slate-300 border border-slate-700">
+                {{ opt.get_category_display }}
+              </span>
+            </td>
+
+            <td>
+              <span class="font-bold text-white text-[12.5px]">{{ opt.regular_days }} working days</span>
+              <span class="block text-[11px] text-slate-400">Fee: BDT {{ opt.regular_fee|floatformat:0 }}</span>
+            </td>
+
+            <td>
+              <span class="font-bold text-amber-300 text-[12.5px]">{{ opt.urgent_days }} working days</span>
+              <span class="block text-[11px] text-amber-400">Fee: BDT {{ opt.urgent_fee|floatformat:0 }}</span>
+            </td>
+
+            <td>
+              {% if opt.is_active %}
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 border border-emerald-500/30">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                Visible to Students
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-400 border border-slate-700">
+                Hidden / Inactive
+              </span>
+              {% endif %}
+            </td>
+
+            <td class="text-right">
+              <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_service">
+                <input type="hidden" name="opt_id" value="{{ opt.id }}">
+                <button type="submit"
+                        class="rounded-lg border px-3 py-1 text-[11.5px] font-bold transition
+                               {% if opt.is_active %}border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20
+                               {% else %}border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20{% endif %}">
+                  {% if opt.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Clearance Modal Dialog -->
+<div id="clearanceModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center">
+  <div class="relative w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <h3 class="font-display text-[16px] font-bold text-white">Update Application Clearance</h3>
+        <p id="modalSub" class="text-[12px] text-slate-400 font-mono"></p>
+      </div>
+      <button type="button" onclick="closeClearanceModal()" class="text-slate-400 hover:text-white">&times;</button>
+    </div>
+
+    <form method="post" class="mt-4 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_clearance">
+      <input type="hidden" id="modalAppId" name="app_id">
+
+      <div>
+        <label class="label">Select Clearance Stage to Update</label>
+        <select name="stage" class="input">
+          <option value="dept">1. Department Clearance (বিভাগীয় চেয়ারম্যান)</option>
+          <option value="hall">2. Hall Clearance (হল প্রভোস্ট/প্রাধ্যক্ষ)</option>
+          <option value="library">3. Central Library Clearance (কেন্দ্রীয় গ্রন্থাগার)</option>
+          <option value="controller">4. Controller Approval (পরীক্ষা নিয়ন্ত্রক দপ্তর)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label">Stage Status</label>
+        <select name="status" class="input">
+          <option value="APPROVED">APPROVED / সুপারিশকৃত (No Objection)</option>
+          <option value="REJECTED">REJECTED / আপত্তি আছে (Has Objection)</option>
+          <option value="PENDING">PENDING / অপেক্ষমান (Under Verification)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label">Overall Status</label>
+        <select id="modalOverallStatus" name="overall_status" class="input">
+          {% for st_val, st_lbl in status_choices %}
+          <option value="{{ st_val }}">{{ st_lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="label">Remarks / Official Notes (Optional)</label>
+        <input type="text" name="remarks" placeholder="যেমন: কোনো দেনা-পাওনা নেই, তথ্য যাচাইকৃত।" class="input">
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+        <button type="button" onclick="closeClearanceModal()" class="btn-ghost text-[12.5px]">Cancel</button>
+        <button type="submit" class="btn text-[12.5px]">Save Clearance</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openClearanceModal(id, tracking, name, dept, hall, lib, ctrl, overall) {
+  document.getElementById('modalAppId').value = id;
+  document.getElementById('modalSub').textContent = tracking + ' • ' + name;
+  document.getElementById('modalOverallStatus').value = overall;
+  document.getElementById('clearanceModal').classList.remove('hidden');
+}
+function closeClearanceModal() {
+  document.getElementById('clearanceModal').classList.add('hidden');
+}
+</script>
+
+{% endblock %}

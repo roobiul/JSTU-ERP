@@ -1,160 +1,1029 @@
 {% extends "adminpanel/base.html" %}
-{% block title %}Dashboard{% endblock %}
-{% block content %}
+{% block title %}Dashboard &middot; Registrar &amp; Academic Administration{% endblock %}
 
-<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-  <div><h1 class="page-title">Welcome, {{ request.user.display_name }} <span class="ml-1">&#128075;</span></h1>
-    <p class="page-sub">{{ request.user.role_label }} dashboard</p></div>
-  <div class="flex items-center gap-4 text-[13px] text-slate-500">
-    <span class="flex items-center gap-1.5">
-      <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
-      {% now "l, j F Y" %}</span>
-    <span class="flex items-center gap-1.5">
-      <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      {% now "h:i A" %}</span>
+{% block content %}
+<style>
+  /* Gold + Ink color helpers (pure CSS – never crashes Tailwind CDN) */
+  .c-gold-300 { color: #fcd34d; }
+  .c-gold-400 { color: #fbbf24; }
+  .c-gold-500 { color: #f59e0b; }
+  .bg-gold-500   { background-color: #f59e0b; }
+  .bg-gold-400   { background-color: #fbbf24; }
+  .bg-gold-10  { background-color: rgba(245,158,11,.10); }
+  .bg-gold-20  { background-color: rgba(245,158,11,.20); }
+  .border-gold-30 { border-color: rgba(251,191,36,.30); }
+  .border-gold-50 { border-color: rgba(245,158,11,.50); }
+  .hover-border-gold-50:hover { border-color: rgba(245,158,11,.50); }
+  .hover-bg-gold-400:hover { background-color: #fbbf24; }
+  .hover-c-gold-300:hover { color: #fcd34d; }
+  .text-ink-950 { color: #080e19; }
+  .dash-notice-ico { background-color: rgba(245,158,11,.20); color: #fcd34d; }
+  .dash-notice-link { color: #fbbf24; }
+  .dash-notice-link:hover { color: #fcd34d; text-decoration: underline; }
+  .dash-gold-sq { display:inline-block; height:.75rem; width:.75rem; border-radius:2px; background-color:#f59e0b; }
+  .dash-quick-gold { display:inline-flex; align-items:center; gap:.375rem; border-radius:.75rem; background-color:#f59e0b; padding:.375rem .875rem; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:12.5px; font-weight:700; color:#080e19; transition:background-color .15s; }
+  .dash-quick-gold:hover { background-color:#fbbf24; }
+  .dash-quick-gold:active { transform:scale(.95); }
+  .dash-deco-gold { background-color: rgba(245,158,11,.10); }
+  .dash-badge-gold { border:1px solid rgba(251,191,36,.30); background-color:rgba(251,191,36,.10); color:#fcd34d; }
+  .dash-cal-hover:hover { border-color:rgba(245,158,11,.50); background-color:#0f172a; }
+</style>
+<!-- Executive Welcome & Command Header -->
+<div class="relative mb-6 overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-6 text-white shadow-xl sm:p-8">
+  <!-- Background Image with Opacity -->
+  <div class="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
+       style="background-image: url('https://i.postimg.cc/TwgBjNXR/bgpic.png'); opacity: 0.30;"></div>
+
+  <!-- Decorative background elements -->
+  <div class="dash-deco-gold pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-16 right-1/3 h-64 w-64 rounded-full blur-3xl" style="background:rgba(99,102,241,.15)"></div>
+
+  <div class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <div class="max-w-2xl">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide backdrop-blur-md dash-badge-gold">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Office of the Registrar &bull; Central Academic Administration
+      </div>
+      {% now "H" as current_hour %}
+      <h1 class="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+        Good <span id="dayGreeting">{% if current_hour|add:"0" >= 5 and current_hour|add:"0" < 12 %}morning{% elif current_hour|add:"0" >= 12 and current_hour|add:"0" < 17 %}afternoon{% elif current_hour|add:"0" >= 17 and current_hour|add:"0" < 22 %}evening{% else %}night{% endif %}</span>, {{ request.user.display_name }}
+      </h1>
+      <p class="mt-2 text-[14px] leading-relaxed text-slate-300 sm:text-[15px]">
+        Welcome to your central administration hub. Track student registrations, manage curriculum offerings, process pending clearances, and oversee university operations in real time.
+      </p>
+    </div>
+
+    <!-- Live Clock and Date Widget -->
+    <div class="flex flex-col items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md sm:flex-row sm:items-center lg:flex-col lg:items-end">
+      <div class="text-left lg:text-right">
+        <div class="flex items-center gap-2 text-[13px] font-medium text-slate-300">
+          <svg class="h-4 w-4 c-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="liveDate">{% now "l, j F Y" %}</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="liveClock" class="font-mono text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{% now "h:i:s A" %}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>System Online
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Action Jump Links -->
+  <div class="relative z-10 mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-5">
+    <span class="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Actions:</span>
+    <a href="{% url 'adminpanel:add_course' %}" class="dash-quick-gold">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Add Course
+    </a>
+    <a href="{% url 'adminpanel:deadline' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 font-display text-[12.5px] font-semibold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      Declare Deadline
+    </a>
+    <a href="{% url 'adminpanel:approvals' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/20 px-3.5 py-1.5 font-display text-[12.5px] font-semibold text-rose-200 backdrop-blur-md transition hover:bg-rose-500/30 active:scale-95">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg>
+      Pending Approvals
+      {% if pending_approvals %}<span class="rounded-full bg-rose-500 px-1.5 py-0.2 text-[10px] font-extrabold text-white">{{ pending_approvals }}</span>{% endif %}
+    </a>
+    <a href="{% url 'adminpanel:admit_cards' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 font-display text-[12.5px] font-semibold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/></svg>
+      Bulk Admit Cards
+    </a>
+    <a href="{% url 'adminpanel:reports' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 font-display text-[12.5px] font-semibold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-95">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      Institutional Reports
+    </a>
   </div>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-  <a href="{% url 'adminpanel:student_status' %}" class="stat transition hover:-translate-y-0.5 hover:shadow-md">
-    <span class="stat-ico bg-sky-100 text-sky-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-5.2 6.5-5.2s6.5 1.8 6.5 5.2"/></svg></span>
-    <div><p class="font-display text-xl font-extrabold text-slate-900">{{ total_students }}</p>
-      <p class="text-[12px] text-slate-500">Total students</p><p class="text-[11px] font-semibold text-gold-600">View details</p></div></a>
-  <a href="{% url 'adminpanel:add_course' %}" class="stat transition hover:-translate-y-0.5 hover:shadow-md">
-    <span class="stat-ico bg-emerald-100 text-emerald-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/></svg></span>
-    <div><p class="font-display text-xl font-extrabold text-slate-900">{{ total_courses }}</p>
-      <p class="text-[12px] text-slate-500">Total courses</p><p class="text-[11px] font-semibold text-gold-600">View details</p></div></a>
-  <a href="{% url 'adminpanel:course_offer' %}" class="stat transition hover:-translate-y-0.5 hover:shadow-md">
-    <span class="stat-ico bg-amber-100 text-amber-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
-    <div><p class="font-display text-xl font-extrabold text-slate-900">{{ total_offers }}</p>
-      <p class="text-[12px] text-slate-500">Course offers</p><p class="text-[11px] font-semibold text-gold-600">View details</p></div></a>
-  <a href="{% url 'adminpanel:fillup' %}" class="stat transition hover:-translate-y-0.5 hover:shadow-md">
-    <span class="stat-ico bg-violet-100 text-violet-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg></span>
-    <div><p class="font-display text-xl font-extrabold text-slate-900">{{ active_fillups }}</p>
-      <p class="text-[12px] text-slate-500">Active form fill-ups</p><p class="text-[11px] font-semibold text-gold-600">View details</p></div></a>
-  <a href="{% url 'adminpanel:approvals' %}" class="stat transition hover:-translate-y-0.5 hover:shadow-md">
-    <span class="stat-ico bg-rose-100 text-rose-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg></span>
-    <div><p class="font-display text-xl font-extrabold text-slate-900">{{ pending_approvals }}</p>
-      <p class="text-[12px] text-slate-500">Pending approvals</p><p class="text-[11px] font-semibold text-gold-600">View details</p></div></a>
+<!-- Primary Metric KPI Cards (6 Grid) -->
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+  <!-- Total Students -->
+  <a href="{% url 'adminpanel:student_status' %}" class="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-4 shadow-xl transition hover:-translate-y-1 hover:border-slate-700 hover:bg-slate-900">
+    <div class="flex items-center justify-between">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md shadow-sky-500/20">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-5.2 6.5-5.2s6.5 1.8 6.5 5.2"/></svg>
+      </span>
+      <span class="text-[11px] font-semibold text-sky-400">Active</span>
+    </div>
+    <div class="mt-3">
+      <p class="font-display text-2xl font-extrabold text-white">{{ total_students }}</p>
+      <p class="text-[12px] font-medium text-slate-400">Total Enrolled</p>
+      <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+        <span class="text-slate-400">{{ departments }} Department{{ departments|pluralize }}</span>
+        <span class="font-semibold text-sky-400 group-hover:underline">Directory &rarr;</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- Academic Faculty -->
+  <a href="{% url 'adminpanel:reports' %}" class="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-4 shadow-xl transition hover:-translate-y-1 hover:border-slate-700 hover:bg-slate-900">
+    <div class="flex items-center justify-between">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-md shadow-emerald-500/20">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </span>
+      <span class="text-[11px] font-semibold text-emerald-400">Faculty</span>
+    </div>
+    <div class="mt-3">
+      <p class="font-display text-2xl font-extrabold text-white">{{ teachers }}</p>
+      <p class="text-[12px] font-medium text-slate-400">Teachers &amp; Deans</p>
+      <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+        <span class="text-slate-400">{{ faculties }} Facult{{ faculties|pluralize:"y,ies" }}</span>
+        <span class="font-semibold text-emerald-400 group-hover:underline">Summary &rarr;</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- Course Offers -->
+  <a href="{% url 'adminpanel:course_offer' %}" class="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-4 shadow-xl transition hover:-translate-y-1 hover:border-slate-700 hover:bg-slate-900">
+    <div class="flex items-center justify-between">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/20">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg>
+      </span>
+      <span class="text-[11px] font-semibold text-amber-400">Semester</span>
+    </div>
+    <div class="mt-3">
+      <div class="flex items-baseline gap-1.5">
+        <span class="font-display text-2xl font-extrabold text-white">{{ total_offers }}</span>
+        <span class="text-[12px] font-semibold text-slate-400">/ {{ total_courses }}</span>
+      </div>
+      <p class="text-[12px] font-medium text-slate-400">Active Course Offers</p>
+      <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+        <span class="text-slate-400">{{ total_courses }} catalog</span>
+        <span class="font-semibold text-amber-400 group-hover:underline">Offers &rarr;</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- Form Fill-ups -->
+  <a href="{% url 'adminpanel:fillup' %}" class="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-4 shadow-xl transition hover:-translate-y-1 hover:border-slate-700 hover:bg-slate-900">
+    <div class="flex items-center justify-between">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-md shadow-violet-500/20">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+      </span>
+      <span class="text-[11px] font-semibold text-violet-400">Fill-up</span>
+    </div>
+    <div class="mt-3">
+      <p class="font-display text-2xl font-extrabold text-white">{{ active_fillups }}</p>
+      <p class="text-[12px] font-medium text-slate-400">Active Exam Fill-ups</p>
+      <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+        <span class="text-emerald-400 font-medium">{{ fillup_approved }} approved</span>
+        <span class="font-semibold text-violet-400 group-hover:underline">Review &rarr;</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- Pending Approvals -->
+  <a href="{% url 'adminpanel:approvals' %}" class="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-4 shadow-xl transition hover:-translate-y-1 hover:border-slate-700 hover:bg-slate-900">
+    <div class="flex items-center justify-between">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-rose-400 to-red-600 text-white shadow-md shadow-rose-500/20">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg>
+      </span>
+      {% if pending_approvals %}
+      <span class="flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/20 px-2 py-0.5 text-[10.5px] font-bold text-rose-300 animate-pulse">
+        <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>Action
+      </span>
+      {% else %}
+      <span class="text-[11px] font-semibold text-slate-400">Clear</span>
+      {% endif %}
+    </div>
+    <div class="mt-3">
+      <p class="font-display text-2xl font-extrabold {% if pending_approvals %}text-rose-400{% else %}text-white{% endif %}">
+        {{ pending_approvals }}
+      </p>
+      <p class="text-[12px] font-medium text-slate-400">Pending Approvals</p>
+      <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+        <span class="text-slate-400">{{ pending_receipts }} slips</span>
+        <span class="font-semibold text-rose-400 group-hover:underline">Process &rarr;</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- Collected Fees -->
+  <a href="{% url 'adminpanel:reports' %}" class="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-4 shadow-xl transition hover:-translate-y-1 hover:border-slate-700 hover:bg-slate-900">
+    <div class="flex items-center justify-between">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white shadow-md shadow-teal-500/20">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      </span>
+      <span class="text-[11px] font-semibold text-teal-400">Revenue</span>
+    </div>
+    <div class="mt-3">
+      <p class="font-display text-xl font-extrabold text-white truncate">
+        ৳ {{ total_paid|floatformat:0 }}
+      </p>
+      <p class="text-[12px] font-medium text-slate-400">Fees Collected</p>
+      <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-[11px]">
+        <span class="text-slate-400">Billed: ৳{{ total_billed|floatformat:0 }}</span>
+        <span class="font-semibold text-teal-400 group-hover:underline">Accounts &rarr;</span>
+      </div>
+    </div>
+  </a>
 </div>
 
-<div class="mt-5 grid gap-5 xl:grid-cols-3">
-  <section class="card">
-    <div class="card-head"><h2 class="card-title">Form fill-up overview</h2>
-      <a href="{% url 'adminpanel:fillup' %}" class="card-link">View all</a></div>
-    <ul class="divide-y divide-slate-50">
-      <li class="flex items-center gap-3 px-5 py-3.5"><svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/></svg>
-        <span class="flex-1 text-[13.5px] text-slate-600">Active form fill-ups</span><span class="chip bg-emerald-100 text-emerald-700">{{ fillup_active }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span class="flex-1 text-[13.5px] text-slate-600">Pending semester</span><span class="chip bg-amber-100 text-amber-700">{{ fillup_pending }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/></svg>
-        <span class="flex-1 text-[13.5px] text-slate-600">Accounts seen pending</span><span class="chip bg-sky-100 text-sky-700">{{ fillup_accounts }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-        <span class="flex-1 text-[13.5px] text-slate-600">Approved semester</span><span class="chip bg-emerald-100 text-emerald-700">{{ fillup_approved }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6.5v5c0 4.5 3.2 8.4 8 9.5 4.8-1.1 8-5 8-9.5v-5L12 3Z"/></svg>
-        <span class="flex-1 text-[13.5px] text-slate-600">Final approval pending</span><span class="chip bg-violet-100 text-violet-700">{{ fillup_final_pending }}</span></li>
-    </ul>
+<!-- Interactive Analytics: Charts & Distribution -->
+<div class="mt-6 grid gap-5 lg:grid-cols-12">
+  <!-- Chart 1: Form Fill-up Pipeline (Doughnut) -->
+  <section class="card overflow-hidden lg:col-span-5">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Form Fill-up &amp; Clearance Pipeline</h2>
+        <p class="text-[12px] text-slate-400">Current semester clearance status</p>
+      </div>
+      <a href="{% url 'adminpanel:fillup' %}" class="card-link">Manage &rarr;</a>
+    </div>
+    <div class="p-5">
+      <div class="relative flex items-center justify-center">
+        <div class="h-56 w-56 sm:h-60 sm:w-60">
+          <canvas id="fillupChart"></canvas>
+        </div>
+      </div>
+      <!-- Custom legend / metric badges -->
+      <div class="mt-4 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-3">
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2 text-slate-200">
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-500/50"></span>
+          <div class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] text-slate-400">Dept. Pending</span>
+            <span class="font-bold text-white">{{ fillup_pending }}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2 text-slate-200">
+          <span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-sm shadow-sky-500/50"></span>
+          <div class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] text-slate-400">Accounts Seen</span>
+            <span class="font-bold text-white">{{ fillup_accounts }}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2 text-slate-200">
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-500/50"></span>
+          <div class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] text-slate-400">Approved</span>
+            <span class="font-bold text-white">{{ fillup_approved }}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2 text-slate-200">
+          <span class="h-2.5 w-2.5 rounded-full bg-indigo-400 shadow-sm shadow-indigo-500/50"></span>
+          <div class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] text-slate-400">Final Cleared</span>
+            <span class="font-bold text-white">{{ fillup_final }}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2 text-slate-200">
+          <span class="h-2.5 w-2.5 rounded-full bg-rose-400 shadow-sm shadow-rose-500/50"></span>
+          <div class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] text-slate-400">Held / Issue</span>
+            <span class="font-bold text-white">{{ fillup_held }}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2 text-slate-200">
+          <span class="h-2.5 w-2.5 rounded-full bg-purple-400 shadow-sm shadow-purple-500/50"></span>
+          <div class="min-w-0 flex-1">
+            <span class="block truncate text-[11px] text-slate-400">Late Applies</span>
+            <span class="font-bold text-white">{{ late_requests }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><h2 class="card-title">Recent notices</h2>
-      <a href="{% url 'adminpanel:notices' %}" class="card-link">View all</a></div>
-    <ul class="divide-y divide-slate-50">
+  <!-- Chart 2: Department Load & Student Distribution (Bar) -->
+  <section class="card overflow-hidden lg:col-span-7">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Department Distribution &amp; Course Load</h2>
+        <p class="text-[12px] text-slate-400">Student enrollment and course distribution per academic department</p>
+      </div>
+      <a href="{% url 'adminpanel:student_status' %}" class="card-link">Student Directory &rarr;</a>
+    </div>
+    <div class="p-5">
+      <div class="h-72 w-full">
+        <canvas id="deptChart"></canvas>
+      </div>
+      <div class="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-3 text-[12px] text-slate-400">
+        <span class="flex items-center gap-2">
+          <span class="inline-block h-3 w-3 rounded-sm bg-sky-500"></span> Students Enrolled
+          <span class="ml-3 inline-block h-3 w-3 rounded-sm dash-gold-sq"></span> Active Courses
+        </span>
+        <span class="font-medium text-slate-300">{{ faculties }} Faculties &bull; {{ departments }} Academic Depts</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Administrative Action Required & Active Calendar Trackers -->
+<div class="mt-6 grid gap-5 xl:grid-cols-12">
+  <!-- Action Required Queue -->
+  <section class="card overflow-hidden xl:col-span-7">
+    <div class="card-head bg-slate-950/40">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/20 text-rose-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <div>
+          <h2 class="card-title">Action Required Queue</h2>
+          <p class="text-[12px] text-slate-400">Items pending administrative review and registrar approval</p>
+        </div>
+      </div>
+      <a href="{% url 'adminpanel:approvals' %}" class="card-link">Review All &rarr;</a>
+    </div>
+
+    <div class="divide-y divide-slate-800/80">
+      <!-- Item 1: Form Fill-up Pending Clearances -->
+      <div class="flex items-center justify-between p-4 transition hover:bg-slate-800/30">
+        <div class="flex items-center gap-3.5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-300">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><circle cx="12" cy="13" r="2"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[13.5px] font-bold text-white">Form Fill-up Approvals</h3>
+            <p class="text-[12px] text-slate-400">Department &amp; accounts verification pending</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="chip {% if pending_approvals %}border border-amber-500/30 bg-amber-500/20 text-amber-300 font-extrabold{% else %}border border-slate-700 bg-slate-800 text-slate-400{% endif %}">
+            {{ pending_approvals }} Pending
+          </span>
+          <a href="{% url 'adminpanel:approvals' %}" class="btn-ghost !px-3 !py-1.5 !text-[12px]">Process</a>
+        </div>
+      </div>
+
+      <!-- Item 2: Bank Deposit Slips Verification -->
+      <div class="flex items-center justify-between p-4 transition hover:bg-slate-800/30">
+        <div class="flex items-center gap-3.5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500/20 text-sky-300">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[13.5px] font-bold text-white">Bank Deposit Slips Verification</h3>
+            <p class="text-[12px] text-slate-400">Student fee payment receipts requiring accounts check</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="chip {% if pending_receipts %}border border-sky-500/30 bg-sky-500/20 text-sky-300 font-extrabold{% else %}border border-slate-700 bg-slate-800 text-slate-400{% endif %}">
+            {{ pending_receipts }} Slips
+          </span>
+          <a href="{% url 'adminpanel:fillup' %}" class="btn-ghost !px-3 !py-1.5 !text-[12px]">Verify</a>
+        </div>
+      </div>
+
+      <!-- Item 3: Late Form Fill-up Applications -->
+      <div class="flex items-center justify-between p-4 transition hover:bg-slate-800/30">
+        <div class="flex items-center gap-3.5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-500/20 text-rose-300">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[13.5px] font-bold text-white">Late Form Fill-up Requests</h3>
+            <p class="text-[12px] text-slate-400">Submissions received after standard deadline window</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="chip {% if late_requests %}border border-rose-500/30 bg-rose-500/20 text-rose-300 font-extrabold{% else %}border border-slate-700 bg-slate-800 text-slate-400{% endif %}">
+            {{ late_requests }} Requests
+          </span>
+          <a href="{% url 'adminpanel:fillup' %}" class="btn-ghost !px-3 !py-1.5 !text-[12px]">View</a>
+        </div>
+      </div>
+
+      <!-- Item 4: Leave & Staff Requisitions -->
+      <div class="flex items-center justify-between p-4 transition hover:bg-slate-800/30">
+        <div class="flex items-center gap-3.5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-500/20 text-indigo-300">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[13.5px] font-bold text-white">Leave &amp; Staff Requisitions</h3>
+            <p class="text-[12px] text-slate-400">Teacher leaves, house allotments &amp; vehicles</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="chip {% if leave_requests or house_requests or vehicle_requests %}border border-indigo-500/30 bg-indigo-500/20 text-indigo-300 font-bold{% else %}border border-slate-700 bg-slate-800 text-slate-400{% endif %}">
+            {{ leave_requests|add:house_requests|add:vehicle_requests }} Applications
+          </span>
+          <a href="{% url 'adminpanel:requests' %}" class="btn-ghost !px-3 !py-1.5 !text-[12px]">Examine</a>
+        </div>
+      </div>
+
+      <!-- Item 5: Student Grievances & Complaints -->
+      <div class="flex items-center justify-between p-4 transition hover:bg-slate-800/30">
+        <div class="flex items-center gap-3.5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-500/20 text-teal-300">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[13.5px] font-bold text-white">Student Complaints &amp; Suggestions</h3>
+            <p class="text-[12px] text-slate-400">Open feedback requiring institutional response</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="chip {% if complaint_count %}border border-teal-500/30 bg-teal-500/20 text-teal-300 font-bold{% else %}border border-slate-700 bg-slate-800 text-slate-400{% endif %}">
+            {{ complaint_count }} Open
+          </span>
+          <a href="{% url 'adminpanel:complaints' %}" class="btn-ghost !px-3 !py-1.5 !text-[12px]">Respond</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Calendar & Enrollment Deadlines -->
+  <section class="card overflow-hidden xl:col-span-5">
+    <div class="card-head bg-slate-950/40">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-amber-500/20 text-amber-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <div>
+          <h2 class="card-title">Active Academic Deadlines</h2>
+          <p class="text-[12px] text-slate-400">Current exam windows &amp; registration periods</p>
+        </div>
+      </div>
+      <a href="{% url 'adminpanel:deadline' %}" class="card-link">+ New &rarr;</a>
+    </div>
+
+    <div class="p-5">
+      {% if active_deadlines %}
+      <div class="space-y-3.5">
+        {% for dl in active_deadlines %}
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 transition dash-cal-hover">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display text-[14px] font-bold text-white">{{ dl.obj.exam_title }}</h3>
+                <span class="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                  Yr {{ dl.obj.year }}, Sem {{ dl.obj.semester }}
+                </span>
+              </div>
+              <p class="mt-1 text-[12px] text-slate-400">
+                Window: <span class="font-medium text-slate-200">{{ dl.obj.start_date|date:"d M" }} &ndash; {{ dl.obj.end_date|date:"d M Y" }}</span>
+              </p>
+            </div>
+            {% if dl.days_left is not None %}
+              {% if dl.days_left >= 0 %}
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+                <svg class="h-3.5 w-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                {{ dl.days_left }}d left
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-300">
+                <svg class="h-3.5 w-3.5 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                Closed
+              </span>
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11.5px] text-slate-400">
+            <span>Fee: <strong class="c-gold-400">৳{{ dl.obj.fee_amount }}</strong> (Late: ৳{{ dl.obj.late_fee_amount }})</span>
+            <a href="{% url 'adminpanel:deadline' %}" class="font-semibold c-gold-400 hover-c-gold-300 hover:underline">Edit deadline &rarr;</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="flex flex-col items-center justify-center py-10 text-center">
+        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-amber-500/10 text-amber-400">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <p class="mt-3 text-[14px] font-semibold text-slate-200">No active enrollment deadlines</p>
+        <p class="mt-1 text-[12px] text-slate-400">Declare a new exam deadline to open online form fill-ups.</p>
+        <a href="{% url 'adminpanel:deadline' %}" class="btn-gold mt-4 !py-1.5 !text-[12.5px]">+ Declare Deadline</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<!-- Operational Feeds: Recent Submissions & University Notices -->
+<div class="mt-6 grid gap-5 lg:grid-cols-12">
+  <!-- Recent Form Fill-up Submissions -->
+  <section class="card overflow-hidden lg:col-span-8">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Recent Form Fill-up Submissions</h2>
+        <p class="text-[12px] text-slate-400">Latest exam clearance requests received from students</p>
+      </div>
+      <a href="{% url 'adminpanel:fillup' %}" class="card-link">View All Fill-ups &rarr;</a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Program / Dept</th>
+            <th>Invoice / Amount</th>
+            <th>Payment</th>
+            <th>Approval</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in recent_fillups %}
+          <tr>
+            <td>
+              <div class="flex items-center gap-2.5">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-800 font-display text-[11px] font-bold text-slate-200">
+                  {{ f.student.user.initials }}
+                </span>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-white">{{ f.student.user.get_full_name }}</p>
+                  <p class="font-mono text-[11px] text-slate-400">{{ f.student.student_id }}</p>
+                </div>
+              </div>
+            </td>
+            <td>
+              <p class="text-[13px] font-medium text-slate-300">{{ f.student.program.department.code|default:"-" }}</p>
+              <p class="text-[11px] text-slate-400">Yr {{ f.student.level }}, Sem {{ f.student.semester }}</p>
+            </td>
+            <td>
+              <p class="font-mono text-[12.5px] font-semibold text-slate-200">{{ f.invoice_no }}</p>
+              <p class="text-[11.5px] font-bold c-gold-400">৳{{ f.amount }}</p>
+            </td>
+            <td>
+              {% if f.payment_status == 'PAID' %}
+              <span class="chip border border-emerald-500/30 bg-emerald-500/20 text-emerald-300">Paid</span>
+              {% else %}
+              <span class="chip border border-amber-500/30 bg-amber-500/20 text-amber-300">Unpaid</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if f.approval_status == 'APPROVED' or f.approval_status == 'FINAL' %}
+              <span class="chip border border-emerald-500/30 bg-emerald-500/20 text-emerald-300">{{ f.get_approval_status_display }}</span>
+              {% elif f.approval_status == 'HELD' or f.approval_status == 'REJECTED' %}
+              <span class="chip border border-rose-500/30 bg-rose-500/20 text-rose-300">{{ f.get_approval_status_display }}</span>
+              {% else %}
+              <span class="chip border border-amber-500/30 bg-amber-500/20 text-amber-300">{{ f.get_approval_status_display }}</span>
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <a href="{% url 'adminpanel:fillup' %}" class="font-semibold c-gold-400 hover-c-gold-300 hover:underline">Review &rarr;</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="empty">No student form fill-ups recorded yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Recent Notices Feed -->
+  <section class="card overflow-hidden lg:col-span-4">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Published Notices</h2>
+        <p class="text-[12px] text-slate-400">Institutional circulars &amp; alerts</p>
+      </div>
+      <a href="{% url 'adminpanel:notices' %}" class="card-link">All Notices &rarr;</a>
+    </div>
+
+    <ul class="divide-y divide-slate-800/80">
       {% for n in notices %}
-      <li class="flex items-start gap-3 px-5 py-3.5">
-        <svg class="mt-0.5 h-4 w-4 shrink-0 text-gold-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>
-        <div class="min-w-0 flex-1"><p class="truncate text-[13.5px] font-medium text-slate-700">{{ n.title }}</p>
-          <p class="mt-0.5 text-[11.5px] text-slate-400">{{ n.get_audience_display }} &middot; {{ n.post_date|date:"d M Y" }}</p></div>
+      <li class="flex items-start gap-3 p-4 transition hover:bg-slate-800/30">
+        <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl dash-notice-ico">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-[13.5px] font-semibold text-white">{{ n.title }}</p>
+          <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
+            <span class="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.2 font-medium text-slate-300">{{ n.get_audience_display }}</span>
+            <span>&bull;</span>
+            <span>{{ n.post_date|date:"d M Y" }}</span>
+          </div>
+        </div>
       </li>
-      {% empty %}<li class="empty">No notices published yet.</li>{% endfor %}
+      {% empty %}
+      <li class="empty">No notices published yet.</li>
+      {% endfor %}
     </ul>
-  </section>
 
-  <section class="card">
-    <div class="card-head"><h2 class="card-title">Pending approvals</h2>
-      <a href="{% url 'adminpanel:requests' %}" class="card-link">View all</a></div>
-    <ul class="divide-y divide-slate-50">
-      <li class="flex items-center gap-3 px-5 py-3.5"><span class="flex-1 text-[13.5px] text-slate-600">Late form fill-up requests</span>
-        <span class="chip bg-rose-100 text-rose-700">{{ late_requests }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><span class="flex-1 text-[13.5px] text-slate-600">Leave applications</span>
-        <span class="chip bg-amber-100 text-amber-700">{{ leave_requests }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><span class="flex-1 text-[13.5px] text-slate-600">House allotment requests</span>
-        <span class="chip bg-sky-100 text-sky-700">{{ house_requests }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><span class="flex-1 text-[13.5px] text-slate-600">Vehicle requisitions</span>
-        <span class="chip bg-violet-100 text-violet-700">{{ vehicle_requests }}</span></li>
-      <li class="flex items-center gap-3 px-5 py-3.5"><span class="flex-1 text-[13.5px] text-slate-600">Open complaints</span>
-        <span class="chip bg-emerald-100 text-emerald-700">{{ complaint_count }}</span></li>
-    </ul>
-  </section>
-</div>
-
-<div class="mt-5 grid gap-5 xl:grid-cols-4">
-  <section class="card xl:col-span-3">
-    <div class="card-head"><h2 class="card-title">Quick access modules</h2></div>
-    <div class="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
-      <a href="{% url 'adminpanel:add_course' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-sky-100 text-sky-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Add course</span>
-        <span class="block text-[11.5px] text-slate-400">Create new course</span></a>
-      <a href="{% url 'adminpanel:course_offer' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-100 text-emerald-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Manage course offer</span>
-        <span class="block text-[11.5px] text-slate-400">Assign to semester</span></a>
-      <a href="{% url 'adminpanel:deadline' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-amber-100 text-amber-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Declare deadline</span>
-        <span class="block text-[11.5px] text-slate-400">Per exam / semester</span></a>
-      <a href="{% url 'adminpanel:routine' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-violet-100 text-violet-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 4v17"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Routine management</span>
-        <span class="block text-[11.5px] text-slate-400">Class &amp; exam routines</span></a>
-      <a href="{% url 'adminpanel:exam_schedule' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-teal-100 text-teal-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Exam schedule</span>
-        <span class="block text-[11.5px] text-slate-400">Date, time, place, memo</span></a>
-      <a href="{% url 'adminpanel:fillup' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-rose-100 text-rose-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Form fill-up approval</span>
-        <span class="block text-[11.5px] text-slate-400">Hold / late approval</span></a>
-      <a href="{% url 'adminpanel:admit_cards' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-indigo-100 text-indigo-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Admit card bulk print</span>
-        <span class="block text-[11.5px] text-slate-400">Generate &amp; release</span></a>
-      <a href="{% url 'adminpanel:reports' %}" class="rounded-xl border border-slate-200 p-3.5 transition hover:border-gold-400 hover:bg-gold-50/40">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-slate-200 text-slate-700"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-        <span class="mt-2.5 block font-display text-[13px] font-bold text-slate-800">Dashboard &amp; reports</span>
-        <span class="block text-[11.5px] text-slate-400">Institution analytics</span></a>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-head"><h2 class="card-title">System shortcuts</h2></div>
-    <div class="divide-y divide-slate-50">
-      <a href="{% url 'adminpanel:users' %}" class="flex items-center gap-3 px-5 py-3.5 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">User management
-        <svg class="ml-auto h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a href="{% url 'adminpanel:users' %}" class="flex items-center gap-3 px-5 py-3.5 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Role &amp; passkey management
-        <svg class="ml-auto h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a href="{% url 'adminpanel:audit' %}" class="flex items-center gap-3 px-5 py-3.5 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Audit trail
-        <svg class="ml-auto h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a href="/admin/" class="flex items-center gap-3 px-5 py-3.5 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Django admin panel
-        <svg class="ml-auto h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a href="{% url 'adminpanel:website' %}" class="flex items-center gap-3 px-5 py-3.5 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Website control panel
-        <svg class="ml-auto h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+    <div class="border-t border-slate-800 p-3.5 bg-slate-950/40 text-center">
+      <a href="{% url 'adminpanel:notices' %}" class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold dash-notice-link">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Post New University Notice
+      </a>
     </div>
   </section>
 </div>
 
-<h2 class="mb-3 mt-7 font-display text-lg font-bold text-slate-800">Institution overview</h2>
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-  <div class="card flex items-center gap-3 p-5"><span class="grid h-11 w-11 place-items-center rounded-xl bg-sky-100 text-sky-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></span>
-    <span><span class="block font-display text-[17px] font-extrabold text-slate-900">{{ faculties }}</span><span class="block text-[12px] text-slate-500">Faculties</span></span></div>
-  <div class="card flex items-center gap-3 p-5"><span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-    <span><span class="block font-display text-[17px] font-extrabold text-slate-900">{{ departments }}</span><span class="block text-[12px] text-slate-500">Departments</span></span></div>
-  <div class="card flex items-center gap-3 p-5"><span class="grid h-11 w-11 place-items-center rounded-xl bg-violet-100 text-violet-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
-    <span><span class="block font-display text-[17px] font-extrabold text-slate-900">{{ teachers }}</span><span class="block text-[12px] text-slate-500">Teachers</span></span></div>
-  <div class="card flex items-center gap-3 p-5"><span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-100 text-amber-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-5.2 6.5-5.2s6.5 1.8 6.5 5.2"/></svg></span>
-    <span><span class="block font-display text-[17px] font-extrabold text-slate-900">{{ staff }}</span><span class="block text-[12px] text-slate-500">Admin staff</span></span></div>
-  <div class="card flex items-center gap-3 p-5"><span class="grid h-11 w-11 place-items-center rounded-xl bg-rose-100 text-rose-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg></span>
-    <span><span class="block font-display text-[17px] font-extrabold text-slate-900">{{ total_students }}</span><span class="block text-[12px] text-slate-500">Active students</span></span></div>
+<!-- Executive Administrative Modules (Domain Command Hub) -->
+<div class="mt-8">
+  <div class="mb-4 flex items-end justify-between">
+    <div>
+      <h2 class="font-display text-xl font-extrabold text-white">Administrative Modules &amp; Management</h2>
+      <p class="text-[13.5px] text-slate-400">Fast access to academic administration, exam controller functions, and system controls</p>
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Group 1: Curriculum & Academics -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-5 shadow-xl transition hover:border-slate-700 hover:shadow-2xl">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-500/20 text-sky-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <h3 class="font-display text-[14px] font-bold text-white">Curriculum &amp; Courses</h3>
+      </div>
+      <div class="space-y-1.5">
+        <a href="{% url 'adminpanel:add_course' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Add New Course</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:course_offer' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Manage Course Offers</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:deadline' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Enrollment Deadlines</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:routine' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Class Routines</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 2: Examination & Students -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-5 shadow-xl transition hover:border-slate-700 hover:shadow-2xl">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-violet-500/20 text-violet-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        </span>
+        <h3 class="font-display text-[14px] font-bold text-white">Exam Controller Hub</h3>
+      </div>
+      <div class="space-y-1.5">
+        <a href="{% url 'adminpanel:exam_schedule' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Exam Schedules</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:fillup' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Form Fill-up Verification</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:approvals' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Batch Approvals &amp; Sign</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:admit_cards' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Bulk Admit Cards</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 3: Portal & Content -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-5 shadow-xl transition hover:border-slate-700 hover:shadow-2xl">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/20 text-amber-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>
+        </span>
+        <h3 class="font-display text-[14px] font-bold text-white">Campus &amp; Content</h3>
+      </div>
+      <div class="space-y-1.5">
+        <a href="{% url 'adminpanel:notices' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Notice Management</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:website' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Website Control Panel</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:complaints' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Grievance &amp; Complaints</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:requests' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Staff Requisitions</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 4: Administration & Security -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-5 shadow-xl transition hover:border-slate-700 hover:shadow-2xl">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/20 text-emerald-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <h3 class="font-display text-[14px] font-bold text-white">Security &amp; System</h3>
+      </div>
+      <div class="space-y-1.5">
+        <a href="{% url 'adminpanel:users' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>User &amp; Role Directory</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:audit' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Audit Trail &amp; Logs</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'adminpanel:reports' %}" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Executive Reports</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a href="/admin/" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <span>Django Admin Console</span>
+          <svg class="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- Live System Audit Trail Feed -->
+<section class="card mt-8 overflow-hidden">
+  <div class="card-head bg-slate-950/40">
+    <div class="flex items-center gap-2.5">
+      <span class="grid h-8 w-8 place-items-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+      </span>
+      <div>
+        <h2 class="card-title">Live System Audit &amp; Activity Stream</h2>
+        <p class="text-[12px] text-slate-400">Chronological activity record across administrative accounts</p>
+      </div>
+    </div>
+    <a href="{% url 'adminpanel:audit' %}" class="card-link">View Full Audit Trail &rarr;</a>
+  </div>
+
+  <div class="divide-y divide-slate-800/80">
+    {% for a in recent_audits %}
+    <div class="flex items-center justify-between p-4 transition hover:bg-slate-800/30">
+      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-700 bg-slate-800 font-display text-[11px] font-bold text-slate-200">
+          {% if a.user %}{{ a.user.initials }}{% else %}SYS{% endif %}
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold text-[13.5px] text-white">{% if a.user %}{{ a.user.display_name }}{% else %}System{% endif %}</span>
+            <span class="chip border border-slate-700 bg-slate-800 text-slate-300 !text-[10px]">{{ a.get_action_display|default:a.action }}</span>
+            <span class="text-[12px] text-slate-400">on <strong class="text-slate-200">{{ a.entity }}</strong></span>
+          </div>
+          {% if a.detail %}
+          <p class="mt-0.5 truncate text-[12px] text-slate-400 font-mono">{{ a.detail }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="ml-4 shrink-0 text-right">
+        <span class="text-[11.5px] font-medium text-slate-400">{{ a.created_at|timesince }} ago</span>
+        <span class="block text-[10.5px] text-slate-400">{{ a.created_at|date:"d M, h:i A" }}</span>
+      </div>
+    </div>
+    {% empty %}
+    <p class="empty">No audit events recorded yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- University Institution Statistics Footer -->
+<div class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur-md p-5 shadow-xl">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="font-display text-[15px] font-bold text-white">Jamalpur Science and Technology University Snapshot</h2>
+    <span class="text-[12px] text-slate-400">Academic Infrastructure</span>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-sky-500/20 text-sky-300">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+      </span>
+      <div>
+        <span class="block font-display text-[16px] font-extrabold text-white">{{ faculties }}</span>
+        <span class="block text-[11px] text-slate-400">Faculties</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-500/20 text-emerald-300">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </span>
+      <div>
+        <span class="block font-display text-[16px] font-extrabold text-white">{{ departments }}</span>
+        <span class="block text-[11px] text-slate-400">Departments</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-indigo-500/20 text-indigo-300">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 4.9V17L12 22 3 17V6.9L12 2z"/></svg>
+      </span>
+      <div>
+        <span class="block font-display text-[16px] font-extrabold text-white">{{ total_programs }}</span>
+        <span class="block text-[11px] text-slate-400">Academic Programs</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-amber-500/20 text-amber-300">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      </span>
+      <div>
+        <span class="block font-display text-[16px] font-extrabold text-white">{{ teachers }}</span>
+        <span class="block text-[11px] text-slate-400">Teachers</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-teal-500/20 text-teal-300">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-5.2 6.5-5.2s6.5 1.8 6.5 5.2"/></svg>
+      </span>
+      <div>
+        <span class="block font-display text-[16px] font-extrabold text-white">{{ staff }}</span>
+        <span class="block text-[11px] text-slate-400">Admin Staff</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-rose-500/20 text-rose-300">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg>
+      </span>
+      <div>
+        <span class="block font-display text-[16px] font-extrabold text-white">{{ total_students }}</span>
+        <span class="block text-[11px] text-slate-400">Active Students</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+  // Live Clock & Time-based Greeting
+  function updateTime() {
+    const now = new Date();
+    const hours = now.getHours();
+    const greetingEl = document.getElementById('dayGreeting');
+    if (greetingEl) {
+      if (hours >= 5 && hours < 12) {
+        greetingEl.textContent = 'morning';
+      } else if (hours >= 12 && hours < 17) {
+        greetingEl.textContent = 'afternoon';
+      } else if (hours >= 17 && hours < 22) {
+        greetingEl.textContent = 'evening';
+      } else {
+        greetingEl.textContent = 'night';
+      }
+    }
+
+    const clockEl = document.getElementById('liveClock');
+    if (clockEl) {
+      let h = hours % 12;
+      h = h ? h : 12; // 0 becomes 12
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      clockEl.textContent = `${h}:${m}:${s} ${ampm}`;
+    }
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  // Initialize Charts safely
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Chart === 'undefined') {
+      console.warn('Chart.js not loaded');
+      return;
+    }
+
+    // 1. Form Fill-up Doughnut Chart
+    const fillupCanvas = document.getElementById('fillupChart');
+    if (fillupCanvas) {
+      const p = {{ fillup_pending|default:0 }};
+      const a = {{ fillup_accounts|default:0 }};
+      const ap = {{ fillup_approved|default:0 }};
+      const f = {{ fillup_final|default:0 }};
+      const h = {{ fillup_held|default:0 }};
+      const total = p + a + ap + f + h;
+
+      const chartData = total > 0 ? [p, a, ap, f, h] : [1];
+      const chartColors = total > 0 
+        ? ['#f59e0b', '#0284c7', '#10b981', '#6366f1', '#f43f5e'] 
+        : ['#334155'];
+      const chartLabels = total > 0 
+        ? ['Dept Pending', 'Accounts Seen', 'Approved', 'Final Cleared', 'Held / Issue']
+        : ['No Data Yet'];
+
+      new Chart(fillupCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: chartLabels,
+          datasets: [{
+            data: chartData,
+            backgroundColor: chartColors,
+            borderWidth: 3,
+            borderColor: '#0f172a',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: total > 0,
+              backgroundColor: '#020617',
+              borderColor: '#1e293b',
+              borderWidth: 1,
+              titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 10,
+              cornerRadius: 8
+            }
+          }
+        }
+      });
+    }
+
+    // 2. Department Distribution Bar Chart
+    const deptCanvas = document.getElementById('deptChart');
+    if (deptCanvas) {
+      const deptLabels = [
+        {% for d in dept_stats %}
+          '{{ d.code|default:d.name|escapejs }}'{% if not forloop.last %},{% endif %}
+        {% empty %}
+          'CSE', 'EEE', 'Civil', 'BBA', 'English'
+        {% endfor %}
+      ];
+
+      const studentData = [
+        {% for d in dept_stats %}
+          {{ d.student_count|default:0 }}{% if not forloop.last %},{% endif %}
+        {% empty %}
+          0, 0, 0, 0, 0
+        {% endfor %}
+      ];
+
+      const courseData = [
+        {% for d in dept_stats %}
+          {{ d.course_count|default:0 }}{% if not forloop.last %},{% endif %}
+        {% empty %}
+          0, 0, 0, 0, 0
+        {% endfor %}
+      ];
+
+      new Chart(deptCanvas, {
+        type: 'bar',
+        data: {
+          labels: deptLabels,
+          datasets: [
+            {
+              label: 'Students Enrolled',
+              data: studentData,
+              backgroundColor: '#0284c7',
+              borderRadius: 6,
+              borderSkipped: false,
+              barPercentage: 0.6,
+              categoryPercentage: 0.7
+            },
+            {
+              label: 'Active Courses',
+              data: courseData,
+              backgroundColor: '#f59e0b',
+              borderRadius: 6,
+              borderSkipped: false,
+              barPercentage: 0.6,
+              categoryPercentage: 0.7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#020617',
+              borderColor: '#1e293b',
+              borderWidth: 1,
+              titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 10,
+              cornerRadius: 8
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { family: 'Inter', size: 11, weight: 'bold' },
+                color: '#94a3b8'
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: '#1e293b',
+                borderDash: [4, 4]
+              },
+              ticks: {
+                precision: 0,
+                font: { family: 'Inter', size: 11 },
+                color: '#94a3b8'
+              }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
 {% endblock %}

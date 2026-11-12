@@ -1,0 +1,299 @@
+{% extends "adminpanel/base.html" %}
+{% block title %}Residential Halls &amp; Room Management{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="chip bg-amber-500/15 text-amber-300 border border-amber-500/30">Hall Administration</span>
+    </div>
+    <h1 class="page-title text-white mt-1.5 flex items-center gap-2.5">
+      <span>আবাসিক হল ও কক্ষ ব্যবস্থাপনা (Residential Halls &amp; Rooms)</span>
+    </h1>
+    <p class="page-sub text-slate-400">
+      বিশ্ববিদ্যালয়ের আবাসিক হলসমূহের নাম, ফ্লোর সংখ্যা, প্রতি ফ্লোরের কক্ষ সংখ্যা, রুম নম্বর এবং সিট ধারণক্ষমতা কেন্দ্রীয়ভাবে পরিচালনা করুন।
+    </p>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button type="button" onclick="openCreateModal()" class="btn-gold shadow-lg shadow-amber-500/20 cursor-pointer">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      <span>নতুন হল যুক্ত করুন (Add Hall)</span>
+    </button>
+  </div>
+</div>
+
+<!-- 4 Key Stats Row -->
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+  <div class="stat">
+    <div class="stat-ico bg-blue-500/20 text-blue-400 border border-blue-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M3 7v14M21 7v14M6 21V11M10 21V11M14 21V11M18 21V11M12 3 3 7h18l-9-4Z"/></svg>
+    </div>
+    <div>
+      <p class="text-[12px] font-bold uppercase tracking-wider text-slate-400">মোট আবাসিক হল</p>
+      <p class="font-display text-2xl font-extrabold text-white">{{ total_halls }} টি</p>
+      <p class="text-[11px] text-blue-300">ছাত্র ও ছাত্রী আবাসিক হল</p>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-ico bg-purple-500/20 text-purple-400 border border-purple-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 4v16"/><path d="M14 10h.01"/><path d="M14 14h.01"/></svg>
+    </div>
+    <div>
+      <p class="text-[12px] font-bold uppercase tracking-wider text-slate-400">মোট ফ্লোর ও কক্ষ</p>
+      <p class="font-display text-2xl font-extrabold text-white">{{ total_rooms }} টি কক্ষ</p>
+      <p class="text-[11px] text-purple-300">মোট {{ total_floors }}টি ফ্লোরে বিন্যস্ত</p>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-ico bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <p class="text-[12px] font-bold uppercase tracking-wider text-slate-400">মোট সিট ধারণক্ষমতা</p>
+      <p class="font-display text-2xl font-extrabold text-emerald-400">{{ total_capacity }} সিট</p>
+      <p class="text-[11px] text-slate-400">শিক্ষার্থী ধারণক্ষমতা</p>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-ico bg-amber-500/20 text-amber-400 border border-amber-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <div>
+      <p class="text-[12px] font-bold uppercase tracking-wider text-slate-400">বরাদ্দ ও ফাঁকা আসন</p>
+      <p class="font-display text-2xl font-extrabold text-white">{{ total_residents }} <span class="text-sm font-normal text-slate-400">/ {{ available_seats }} ফাঁকা</span></p>
+      <p class="text-[11px] text-amber-300">নিবন্ধিত আবাসিক শিক্ষার্থী</p>
+    </div>
+  </div>
+</div>
+
+<!-- Halls List Table Card -->
+<div class="card overflow-hidden">
+  <div class="card-head">
+    <div>
+      <h2 class="card-title flex items-center gap-2">
+        <svg class="h-5 w-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 4v16"/><path d="M14 10h.01"/></svg>
+        <span>নিবন্ধিত আবাসিক হলসমূহ (Registered Residential Halls)</span>
+      </h2>
+      <p class="text-[12.5px] text-slate-400 mt-0.5">প্রতিটি হলের ফ্লোর, রুম নম্বর এবং সিট সংখ্যা কনফিগার করতে সংশ্লিষ্ট হলের 'ব্যবস্থাপনা' বাটনে ক্লিক করুন।</p>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>হলের নাম ও কোড</th>
+          <th>হলের ধরন (Gender)</th>
+          <th>হল প্রভোস্ট / প্রাধ্যক্ষ</th>
+          <th>ফ্লোর সংখ্যা</th>
+          <th>কক্ষ সংখ্যা</th>
+          <th>ধারণক্ষমতা (Seats)</th>
+          <th>বরাদ্দকৃত / ফাঁকা সিট</th>
+          <th class="text-right">পদক্ষেপ (Actions)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in halls %}
+        <tr>
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 shrink-0 rounded-xl bg-slate-900 border border-slate-700 grid place-items-center font-display font-extrabold text-white text-[13px]">
+                {{ h.code }}
+              </div>
+              <div>
+                <a href="{% url 'adminpanel:hall_detail' h.pk %}" class="font-bold text-white hover:text-amber-300 transition text-[14px] block">
+                  {{ h.name }}
+                </a>
+                <span class="text-[11.5px] text-slate-400 font-mono">{{ h.name_en }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            {% if h.gender == 'MALE' %}
+            <span class="chip bg-blue-500/15 text-blue-300 border border-blue-500/30">ছাত্র হল</span>
+            {% else %}
+            <span class="chip bg-rose-500/15 text-rose-300 border border-rose-500/30">ছাত্রী হল</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if h.provost %}
+            <div class="leading-tight">
+              <span class="font-semibold text-white block text-[13px]">{{ h.provost.display_name }}</span>
+              <span class="text-[11px] text-slate-400 font-mono">{{ h.provost.email }}</span>
+            </div>
+            {% else %}
+            <span class="text-[12px] text-slate-500 italic">প্রাধ্যক্ষ নিযুক্ত নেই</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <span class="chip bg-slate-900 text-purple-300 border border-slate-800 font-mono font-bold">
+              {{ h.floors.count|default:h.total_floors }} টি তলা
+            </span>
+          </td>
+
+          <td>
+            <span class="font-mono font-bold text-white text-[13.5px]">
+              {{ h.live_total_rooms }} টি
+            </span>
+          </td>
+
+          <td>
+            <span class="font-display font-extrabold text-emerald-400 text-[14px]">
+              {{ h.live_total_seats }} সিট
+            </span>
+          </td>
+
+          <td>
+            <div class="leading-tight">
+              <span class="text-[13px] font-bold text-white">{{ h.live_allocated_seats }} বরাদ্দ</span>
+              <span class="text-[11.5px] text-slate-400 block font-semibold text-emerald-400">({{ h.live_vacant_seats }} টি খালি)</span>
+            </div>
+          </td>
+
+          <td class="text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <a href="{% url 'adminpanel:hall_detail' h.pk %}"
+                 class="btn-gold !py-1.5 !px-3 !text-[12px] !font-bold shadow-md shadow-amber-500/10">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 4v16"/></svg>
+                <span>কক্ষ ও সিট কনফিগারেশন</span>
+              </a>
+
+              <a href="{% url 'adminpanel:hall_edit' h.pk %}"
+                 class="btn-ghost !py-1.5 !px-2.5 !text-[12px]" title="হল তথ্য সম্পাদন">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="empty">
+            বর্তমানে কোনো আবাসিক হল নিবন্ধিত নেই। উপরের "নতুন হল যুক্ত করুন" বাটনে ক্লিক করে নতুন হল যোগ করুন।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create New Residential Hall Modal -->
+<div id="createModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-xl rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 21h18M3 7v14M21 7v14M6 21V11M10 21V11M14 21V11M18 21V11M12 3 3 7h18l-9-4Z"/></svg>
+        </span>
+        <h3 class="font-display text-[16px] font-bold text-white">নতুন আবাসিক হল নিবন্ধন ও কনফিগারেশন</h3>
+      </div>
+      <button type="button" onclick="closeCreateModal()" class="text-slate-400 hover:text-white p-1">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form action="{% url 'adminpanel:hall_create' %}" method="post" class="space-y-4 text-[13px]">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হলের নাম (বাংলায়): *</label>
+          <input type="text" name="name" placeholder="যেমন: বঙ্গবন্ধু শেখ মুজিবুর রহমান হল" required
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">Hall Name (English):</label>
+          <input type="text" name="name_en" placeholder="e.g. BSMR Hall"
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">ইউনিক হল কোড: *</label>
+          <input type="text" name="code" placeholder="যেমন: BSMRH বা FSH" required
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white font-mono uppercase outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হলের ধরন (Gender):</label>
+          <select name="gender" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white outline-none focus:border-amber-500">
+            <option value="MALE">ছাত্র হল (Male)</option>
+            <option value="FEMALE">ছাত্রী হল (Female)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হল প্রাধ্যক্ষ / প্রভোস্ট নির্বাচন:</label>
+        <select name="provost" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white outline-none focus:border-amber-500">
+          <option value="">-- প্রাধ্যক্ষ নির্ধারণ করুন (ঐচ্ছিক) --</option>
+          {% for u in provost_users %}
+          <option value="{{ u.pk }}">{{ u.display_name }} ({{ u.email }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Batch Auto-Generator Box -->
+      <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+        <div class="flex items-center gap-2 mb-2">
+          <input type="checkbox" name="auto_generate" id="auto_gen" value="1" checked class="h-4 w-4 rounded border-slate-700 text-amber-500">
+          <label for="auto_gen" class="font-bold text-amber-300 text-[12.5px] cursor-pointer">
+            তৎক্ষণাৎ ফ্লোর ও রুম স্বয়ংক্রিয়ভাবে তৈরি করুন (Auto-generate Floors &amp; Rooms)
+          </label>
+        </div>
+        <p class="text-[11.5px] text-slate-300 mb-3">
+          এই অপশনটি অন থাকলে স্বয়ংক্রিয়ভাবে ফ্লোর এবং প্রতিটি ফ্লোরে নির্ধারিত সংখ্যক রুম (রুম নম্বর সহ) তৈরি হবে।
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">মোট কয়টা floor: *</label>
+            <input type="number" name="total_floors" value="4" min="1" max="20"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-white font-mono text-center">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">প্রতি ফ্লোরে রুম সংখ্যা: *</label>
+            <input type="number" name="rooms_per_floor" value="10" min="1" max="100"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-white font-mono text-center">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">রুমে কতজন থাকবে (সিট): *</label>
+            <input type="number" name="capacity_per_room" value="4" min="1" max="20"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-amber-300 font-mono font-bold text-center">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">বিবরণ / নোট:</label>
+        <textarea name="description" rows="2" placeholder="হল সংক্রান্ত তথ্যাবলী..."
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white outline-none focus:border-amber-500"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+        <button type="button" onclick="closeCreateModal()" class="btn-ghost">বাতিল</button>
+        <button type="submit" class="btn-gold">নিবন্ধন সম্পন্ন করুন</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openCreateModal() {
+  document.getElementById('createModal').classList.remove('hidden');
+}
+function closeCreateModal() {
+  document.getElementById('createModal').classList.add('hidden');
+}
+</script>
+{% endblock %}

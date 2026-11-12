@@ -59,8 +59,20 @@ tailwind.config = {
 
     <h1 class="mt-5 text-center font-display text-[34px] font-extrabold leading-none tracking-tight text-slate-900">Easy peasy</h1>
     <p class="mt-3 text-center text-[13px] leading-relaxed text-slate-400">
-      Enter your university e-mail and the 6-digit passkey issued by the ICT Cell.
+      Enter your university e-mail / username and 6-digit passkey or password.
     </p>
+
+    <!-- Login Mode Tabs -->
+    <div class="mt-5 flex rounded-2xl bg-slate-100 p-1">
+      <button type="button" id="tabPasskey" onclick="setLoginMode('passkey')"
+              class="flex-1 py-2 text-center text-[12.5px] font-bold rounded-xl transition bg-white text-slate-900 shadow-sm">
+        Passkey (2FA)
+      </button>
+      <button type="button" id="tabPassword" onclick="setLoginMode('password')"
+              class="flex-1 py-2 text-center text-[12.5px] font-bold rounded-xl transition text-slate-500 hover:text-slate-900">
+        Password Login
+      </button>
+    </div>
 
     {% if error %}
     <div class="mt-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-[13px] font-medium text-rose-700">
@@ -84,16 +96,17 @@ tailwind.config = {
       <input type="hidden" name="next" value="{{ next }}">
 
       <div>
-        <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">University e-mail</label>
+        <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">University e-mail or Username</label>
         <div class="relative">
           <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
-          <input id="email" name="email" type="email" value="{{ email|default:'' }}" autocomplete="username"
-                 placeholder="name@jstu.edu.bd" required
+          <input id="email" name="email" type="text" value="{{ email|default:'' }}" autocomplete="username"
+                 placeholder="name@jstu.edu.bd or username" required
                  class="w-full rounded-2xl border-2 border-slate-200 bg-white py-3.5 pl-11 pr-4 text-[15px] font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-gate-500 focus:ring-4 focus:ring-gate-100">
         </div>
       </div>
 
-      <div>
+      <!-- Passkey Row -->
+      <div id="passkeyGroup">
         <label class="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Two-factor passkey</label>
         <div class="flex justify-center gap-2 sm:gap-2.5" id="digitRow">
           {% for i in digits %}
@@ -101,6 +114,17 @@ tailwind.config = {
                  name="d{{ forloop.counter0 }}" data-index="{{ forloop.counter0 }}"
                  aria-label="Passkey digit {{ forloop.counter }}" autocomplete="one-time-code">
           {% endfor %}
+        </div>
+      </div>
+
+      <!-- Password Row -->
+      <div id="passwordGroup" class="hidden">
+        <label for="passwordInput" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Password</label>
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="passwordInput" name="password" type="password" autocomplete="current-password"
+                 placeholder="Enter account password"
+                 class="w-full rounded-2xl border-2 border-slate-200 bg-white py-3.5 pl-11 pr-4 text-[15px] font-medium text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-gate-500 focus:ring-4 focus:ring-gate-100">
         </div>
       </div>
 
@@ -126,10 +150,47 @@ tailwind.config = {
   const inputs = Array.from(document.querySelectorAll('.digit'));
   const btn = document.getElementById('submitBtn');
   const email = document.getElementById('email');
+  const passwordInput = document.getElementById('passwordInput');
+  const passkeyGroup = document.getElementById('passkeyGroup');
+  const passwordGroup = document.getElementById('passwordGroup');
+  const tabPasskey = document.getElementById('tabPasskey');
+  const tabPassword = document.getElementById('tabPassword');
+
+  let mode = 'passkey';
+
+  window.setLoginMode = function(newMode) {
+    mode = newMode;
+    if (mode === 'password') {
+      tabPassword.className = 'flex-1 py-2 text-center text-[12.5px] font-bold rounded-xl transition bg-white text-slate-900 shadow-sm';
+      tabPasskey.className = 'flex-1 py-2 text-center text-[12.5px] font-bold rounded-xl transition text-slate-500 hover:text-slate-900';
+      passkeyGroup.classList.add('hidden');
+      passwordGroup.classList.remove('hidden');
+      passwordInput.focus();
+    } else {
+      tabPasskey.className = 'flex-1 py-2 text-center text-[12.5px] font-bold rounded-xl transition bg-white text-slate-900 shadow-sm';
+      tabPassword.className = 'flex-1 py-2 text-center text-[12.5px] font-bold rounded-xl transition text-slate-500 hover:text-slate-900';
+      passwordGroup.classList.add('hidden');
+      passkeyGroup.classList.remove('hidden');
+    }
+    paint();
+  };
 
   const filledCount = () => inputs.filter(i => i.value.length === 1).length;
 
   function paint() {
+    if (mode === 'password') {
+      const ready = email.value.trim().length > 0 && passwordInput.value.length > 0;
+      btn.disabled = !ready;
+      if (ready) {
+        btn.textContent = 'Sign in with Password';
+        btn.className = 'w-full rounded-2xl bg-gate-500 py-4 font-display text-[15px] font-bold text-white shadow-lg shadow-gate-500/30 transition-all duration-200 hover:bg-gate-600 active:scale-[.99]';
+      } else {
+        btn.textContent = email.value.trim().length === 0 ? 'Enter e-mail / username' : 'Enter your password';
+        btn.className = 'w-full rounded-2xl bg-slate-100 py-4 font-display text-[15px] font-bold text-slate-400 transition-all duration-200 disabled:cursor-not-allowed';
+      }
+      return;
+    }
+
     const left = 6 - filledCount();
     inputs.forEach(i => i.classList.toggle('filled', i.value.length === 1));
     const ready = left === 0 && email.value.trim().length > 0;
@@ -138,7 +199,7 @@ tailwind.config = {
       btn.textContent = 'Verify and continue';
       btn.className = 'w-full rounded-2xl bg-gate-500 py-4 font-display text-[15px] font-bold text-white shadow-lg shadow-gate-500/30 transition-all duration-200 hover:bg-gate-600 active:scale-[.99]';
     } else {
-      btn.textContent = left === 0 ? 'Enter your e-mail' : left + (left === 1 ? ' digit left' : ' digits left');
+      btn.textContent = left === 0 ? 'Enter your e-mail / username' : left + (left === 1 ? ' digit left' : ' digits left');
       btn.className = 'w-full rounded-2xl bg-slate-100 py-4 font-display text-[15px] font-bold text-slate-400 transition-all duration-200 disabled:cursor-not-allowed';
     }
   }
@@ -164,6 +225,7 @@ tailwind.config = {
   });
 
   email.addEventListener('input', paint);
+  passwordInput.addEventListener('input', paint);
   (email.value ? inputs[0] : email).focus();
   paint();
 })();

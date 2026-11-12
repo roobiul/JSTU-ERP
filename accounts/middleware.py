@@ -6,9 +6,18 @@ Nothing inside the ERP renders until the visitor has cleared the e-mail +
 media files are the only exemptions.
 """
 
+import threading
+
 from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import reverse
+
+_thread_locals = threading.local()
+
+
+def get_current_request():
+    """Retrieve the current thread's HTTP request."""
+    return getattr(_thread_locals, "request", None)
 
 
 class PasskeyGateMiddleware:
@@ -18,12 +27,16 @@ class PasskeyGateMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        path = request.path_info
+        _thread_locals.request = request
+        try:
+            path = request.path_info
 
-        if not path.startswith(self.EXEMPT_PREFIXES):
-            cleared = request.session.get(settings.GATE_SESSION_KEY, False)
-            if not (cleared and request.user.is_authenticated):
-                request.session.flush()
-                return redirect(f"{reverse('accounts:gate')}?next={path}")
+            if not path.startswith(self.EXEMPT_PREFIXES):
+                cleared = request.session.get(settings.GATE_SESSION_KEY, False)
+                if not (cleared and request.user.is_authenticated):
+                    request.session.flush()
+                    return redirect(f"{reverse('accounts:gate')}?next={path}")
 
-        return self.get_response(request)
+            return self.get_response(request)
+        finally:
+            _thread_locals.request = None

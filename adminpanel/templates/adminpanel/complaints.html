@@ -1,47 +1,592 @@
 {% extends "adminpanel/base.html" %}
-{% block title %}Complaint routing{% endblock %}
-{% block content %}
-<div class="mb-6"><h1 class="page-title">Complaint &amp; suggestion routing</h1>
-  <p class="page-sub">Route each item to the right office and record the response. Anonymous items carry no identity.</p></div>
+{% block title %}অভিযোগ ও পরামর্শ ব্যবস্থাপনা (Complaint Routing) — JSTU{% endblock %}
 
-<div class="mb-5 flex flex-wrap gap-2">
-  <a href="{% url 'adminpanel:complaints' %}" class="chip px-4 py-2 {% if not office %}bg-ink-800 text-white{% else %}bg-white text-slate-500 ring-1 ring-slate-200{% endif %}">All offices</a>
-  {% for v, l in offices %}
-  <a href="?office={{ v }}" class="chip px-4 py-2 {% if office == v %}bg-ink-800 text-white{% else %}bg-white text-slate-500 ring-1 ring-slate-200{% endif %}">{{ l }}</a>
+{% block content %}
+<!-- Page Header -->
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="chip bg-amber-500/15 text-amber-300 border border-amber-500/30">Grievance Redressal System (GRS)</span>
+      <span class="chip bg-blue-500/15 text-blue-300 border border-blue-500/30">সিটিজেন চার্টার সেল</span>
+    </div>
+    <h1 class="page-title text-white mt-1.5 flex items-center gap-2.5">
+      <svg class="h-7 w-7 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>
+        <path d="M12 7v3M12 14h.01"/>
+      </svg>
+      <span>অভিযোগ ও পরামর্শ রাউটিং ও ব্যবস্থাপনা</span>
+    </h1>
+    <p class="page-sub text-slate-400">
+      শিক্ষার্থীদের জমাকৃত অভিযোগ ও পরামর্শ যাচাইকরণ, সংশ্লিষ্ট প্রশাসনিক দপ্তর ও কর্মকর্তার নিকট দায়িত্ব বণ্টন (Routing) এবং গৃহীত পদক্ষেপ বা অফিসিয়াল জবাব সংরক্ষণ করুন।
+    </p>
+  </div>
+
+  <div class="flex items-center gap-2.5">
+    {% if is_filtered %}
+    <a href="{% url 'adminpanel:complaints' %}" class="btn-ghost flex items-center gap-1.5 text-xs text-slate-300 hover:text-white">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <span>ফিল্টার রিসেট</span>
+    </a>
+    {% endif %}
+    <a href="{% url 'adminpanel:complaints' %}" class="btn-ghost flex items-center gap-1.5 text-xs">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+      <span>রিফ্রেশ</span>
+    </a>
+  </div>
+</div>
+
+<!-- 4 Key Stat Cards -->
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+  <!-- Card 1: Total -->
+  <div class="stat border border-slate-800 bg-[#0d1627] rounded-2xl p-4 transition hover:border-slate-700">
+    <div class="stat-ico bg-blue-500/20 text-blue-400 border border-blue-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+    </div>
+    <div>
+      <p class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">মোট আবেদন জমা</p>
+      <p class="font-display text-2xl font-extrabold text-white">{{ total_count }} টি</p>
+      <p class="text-[11px] text-blue-300 font-medium">{{ complaint_count }} অভিযোগ &bull; {{ suggestion_count }} পরামর্শ</p>
+    </div>
+  </div>
+
+  <!-- Card 2: Pending / Action Required -->
+  <div class="stat border border-slate-800 bg-[#0d1627] rounded-2xl p-4 transition hover:border-amber-500/40">
+    <div class="stat-ico bg-amber-500/20 text-amber-400 border border-amber-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </div>
+    <div>
+      <div class="flex items-center gap-1.5">
+        <p class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">নতুন ও অপেক্ষমান</p>
+        {% if submitted_count > 0 %}
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+        </span>
+        {% endif %}
+      </div>
+      <p class="font-display text-2xl font-extrabold text-amber-400">{{ submitted_count }} টি</p>
+      <p class="text-[11px] text-amber-300/80">প্রাথমিক রাউটিং ও সিদ্ধান্তের অপেক্ষায়</p>
+    </div>
+  </div>
+
+  <!-- Card 3: Routed / In Review -->
+  <div class="stat border border-slate-800 bg-[#0d1627] rounded-2xl p-4 transition hover:border-slate-700">
+    <div class="stat-ico bg-purple-500/20 text-purple-400 border border-purple-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polyline points="17 1 21 5 17 9"/>
+        <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+        <polyline points="7 23 3 19 7 15"/>
+        <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+      </svg>
+    </div>
+    <div>
+      <p class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">তদন্ত ও পর্যালোচনায়</p>
+      <p class="font-display text-2xl font-extrabold text-purple-300">{{ routed_count|add:in_review_count }} টি</p>
+      <p class="text-[11px] text-purple-300/80">{{ routed_count }} দপ্তরে প্রেরিত &bull; {{ in_review_count }} তদন্তাধীন</p>
+    </div>
+  </div>
+
+  <!-- Card 4: Resolved / Closed -->
+  <div class="stat border border-slate-800 bg-[#0d1627] rounded-2xl p-4 transition hover:border-slate-700">
+    <div class="stat-ico bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+    </div>
+    <div>
+      <p class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">নিষ্পত্তি ও সমাপ্ত</p>
+      <p class="font-display text-2xl font-extrabold text-emerald-400">{{ completed_count }} টি <span class="text-sm font-semibold text-emerald-500/80">({{ resolution_rate }}%)</span></p>
+      <p class="text-[11px] text-emerald-300/80">{{ resolved_count }} নিষ্পন্ন &bull; {{ closed_count }} সমাপ্ত</p>
+    </div>
+  </div>
+</div>
+
+<!-- Status Tab Pills Filter -->
+<div class="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+  <a href="?{% if q %}q={{ q }}&{% endif %}{% if office_filter %}office={{ office_filter }}&{% endif %}{% if kind_filter %}kind={{ kind_filter }}&{% endif %}{% if anon_filter %}anon={{ anon_filter }}&{% endif %}"
+     class="chip px-3.5 py-1.5 text-xs font-semibold transition {% if not status_filter %}bg-amber-500 text-slate-950 shadow-md font-bold{% else %}bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700{% endif %}">
+    সকল আবেদন ({{ total_count }})
+  </a>
+
+  <a href="?status=SUBMITTED{% if q %}&q={{ q }}{% endif %}{% if office_filter %}&office={{ office_filter }}{% endif %}{% if kind_filter %}&kind={{ kind_filter }}{% endif %}{% if anon_filter %}&anon={{ anon_filter }}{% endif %}"
+     class="chip px-3.5 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 {% if status_filter == 'SUBMITTED' %}bg-amber-500 text-slate-950 shadow-md font-bold{% else %}bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700{% endif %}">
+    <span>নতুন জমাকৃত</span>
+    <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold {% if status_filter == 'SUBMITTED' %}bg-black/30 text-slate-950{% else %}bg-amber-500/20 text-amber-300{% endif %}">{{ submitted_count }}</span>
+  </a>
+
+  <a href="?status=ROUTED{% if q %}&q={{ q }}{% endif %}{% if office_filter %}&office={{ office_filter }}{% endif %}{% if kind_filter %}&kind={{ kind_filter }}{% endif %}{% if anon_filter %}&anon={{ anon_filter }}{% endif %}"
+     class="chip px-3.5 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 {% if status_filter == 'ROUTED' %}bg-amber-500 text-slate-950 shadow-md font-bold{% else %}bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700{% endif %}">
+    <span>দপ্তরে প্রেরিত</span>
+    <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold {% if status_filter == 'ROUTED' %}bg-black/30 text-slate-950{% else %}bg-blue-500/20 text-blue-300{% endif %}">{{ routed_count }}</span>
+  </a>
+
+  <a href="?status=IN_REVIEW{% if q %}&q={{ q }}{% endif %}{% if office_filter %}&office={{ office_filter }}{% endif %}{% if kind_filter %}&kind={{ kind_filter }}{% endif %}{% if anon_filter %}&anon={{ anon_filter }}{% endif %}"
+     class="chip px-3.5 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 {% if status_filter == 'IN_REVIEW' %}bg-amber-500 text-slate-950 shadow-md font-bold{% else %}bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700{% endif %}">
+    <span>পর্যালোচনাধীন</span>
+    <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold {% if status_filter == 'IN_REVIEW' %}bg-black/30 text-slate-950{% else %}bg-purple-500/20 text-purple-300{% endif %}">{{ in_review_count }}</span>
+  </a>
+
+  <a href="?status=RESOLVED{% if q %}&q={{ q }}{% endif %}{% if office_filter %}&office={{ office_filter }}{% endif %}{% if kind_filter %}&kind={{ kind_filter }}{% endif %}{% if anon_filter %}&anon={{ anon_filter }}{% endif %}"
+     class="chip px-3.5 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 {% if status_filter == 'RESOLVED' %}bg-amber-500 text-slate-950 shadow-md font-bold{% else %}bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700{% endif %}">
+    <span>নিষ্পত্তি সম্পন্ন</span>
+    <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold {% if status_filter == 'RESOLVED' %}bg-black/30 text-slate-950{% else %}bg-emerald-500/20 text-emerald-300{% endif %}">{{ resolved_count }}</span>
+  </a>
+
+  <a href="?status=CLOSED{% if q %}&q={{ q }}{% endif %}{% if office_filter %}&office={{ office_filter }}{% endif %}{% if kind_filter %}&kind={{ kind_filter }}{% endif %}{% if anon_filter %}&anon={{ anon_filter }}{% endif %}"
+     class="chip px-3.5 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 {% if status_filter == 'CLOSED' %}bg-amber-500 text-slate-950 shadow-md font-bold{% else %}bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700{% endif %}">
+    <span>সমাপ্ত (Closed)</span>
+    <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold {% if status_filter == 'CLOSED' %}bg-black/30 text-slate-950{% else %}bg-slate-700 text-slate-300{% endif %}">{{ closed_count }}</span>
+  </a>
+</div>
+
+<!-- Search & Multi-facet Filter Toolbar -->
+<div class="mb-6 rounded-2xl border border-slate-800 bg-[#0d1627] p-4 shadow-sm">
+  <form method="get" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+    <!-- Preserved Status if selected -->
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+
+    <!-- Search Input -->
+    <div class="lg:col-span-4 relative">
+      <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <input type="text" name="q" value="{{ q }}" placeholder="ট্র্যাকিং কোড (JC-...), বিষয় বা শিক্ষার্থী..."
+             class="input pl-9 text-[13px] bg-slate-900/90 border-slate-700 text-white placeholder-slate-500 w-full rounded-xl">
+      {% if q %}
+      <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if office_filter %}office={{ office_filter }}&{% endif %}"
+         class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-white text-xs">
+        &times;
+      </a>
+      {% endif %}
+    </div>
+
+    <!-- Office Filter -->
+    <div class="lg:col-span-3">
+      <select name="office" class="input text-[13px] bg-slate-900/90 border-slate-700 text-white w-full rounded-xl">
+        <option value="">সকল প্রশাসনিক দপ্তর (All Offices)</option>
+        {% for o in office_list %}
+        <option value="{{ o.value }}" {% if office_filter == o.value %}selected{% endif %}>
+          {{ o.label }} ({{ o.count }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Kind Filter -->
+    <div class="lg:col-span-2">
+      <select name="kind" class="input text-[13px] bg-slate-900/90 border-slate-700 text-white w-full rounded-xl">
+        <option value="">সকল ধরণ (All Types)</option>
+        {% for v, l in kinds %}
+        <option value="{{ v }}" {% if kind_filter == v %}selected{% endif %}>
+          {% if v == 'COMPLAINT' %}⚠️ অভিযোগ{% else %}💡 পরামর্শ{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Anonymity Filter -->
+    <div class="lg:col-span-2">
+      <select name="anon" class="input text-[13px] bg-slate-900/90 border-slate-700 text-white w-full rounded-xl">
+        <option value="">সকল পরিচয় (All)</option>
+        <option value="yes" {% if anon_filter == 'yes' %}selected{% endif %}>🔒 বেনামী আবেদন ({{ anonymous_count }})</option>
+        <option value="no" {% if anon_filter == 'no' %}selected{% endif %}>👤 নাম প্রকাশকারী ({{ identified_count }})</option>
+      </select>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="lg:col-span-1 flex items-center gap-2">
+      <button type="submit" class="btn-gold w-full py-2.5 px-3 text-[12.5px] font-bold flex items-center justify-center gap-1.5 shadow-sm">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>ফিল্টার</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- Filter status strip -->
+  {% if is_filtered %}
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2.5 text-xs text-slate-400">
+    <div class="flex items-center gap-2">
+      <span class="font-medium text-amber-400">ফিল্টার সক্রিয়:</span>
+      <span>মোট {{ filtered_count }}টি রেকর্ড পাওয়া গেছে</span>
+      {% if q %}<span class="rounded bg-slate-800 px-2 py-0.5 text-slate-300">সার্চ: "{{ q }}"</span>{% endif %}
+      {% if office_filter %}<span class="rounded bg-slate-800 px-2 py-0.5 text-slate-300">দপ্তর: {{ office_filter }}</span>{% endif %}
+      {% if kind_filter %}<span class="rounded bg-slate-800 px-2 py-0.5 text-slate-300">ধরণ: {{ kind_filter }}</span>{% endif %}
+      {% if anon_filter %}<span class="rounded bg-slate-800 px-2 py-0.5 text-slate-300">বেনামী: {{ anon_filter }}</span>{% endif %}
+    </div>
+    <a href="{% url 'adminpanel:complaints' %}" class="text-amber-400 hover:underline">সকল ফিল্টার মুছুন</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Complaint & Suggestion List Feed -->
+<div class="space-y-4">
+  {% for c in rows %}
+  <article class="border border-slate-800 bg-[#0d1627] rounded-2xl p-5 sm:p-6 transition hover:border-slate-700 shadow-sm relative overflow-hidden">
+    <!-- Top Meta Ribbon -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5 mb-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Tracking code with Copy Button -->
+        <div class="group flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-mono font-bold text-amber-300">
+          <svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span id="track-{{ c.pk }}">{{ c.tracking_code }}</span>
+          <button type="button" onclick="copyTrackingCode('{{ c.tracking_code }}', this)" title="কপি করুন" class="ml-1 text-amber-400/80 hover:text-amber-300 transition">
+            <svg class="h-3.5 w-3.5 copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <!-- Kind Badge (Complaint vs Suggestion) -->
+        {% if c.kind == 'COMPLAINT' %}
+        <span class="chip bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold text-xs flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>অভিযোগ (Complaint)</span>
+        </span>
+        {% else %}
+        <span class="chip bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold text-xs flex items-center gap-1">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15 2a7 7 0 0 0-7 7c0 2.22 1.05 4.19 2.68 5.43.34.26.54.67.54 1.1v.47h5.56v-.47c0-.43.2-.84.54-1.1A7.001 7.001 0 0 0 15 2Z"/></svg>
+          <span>পরামর্শ (Suggestion)</span>
+        </span>
+        {% endif %}
+
+        <!-- Assigned / Routed Office Badge -->
+        <span class="chip bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5">
+          <svg class="h-3.5 w-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="22.01"/><line x1="15" y1="22" x2="15" y2="22.01"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/><line x1="9" y1="18" x2="9" y2="18.01"/><line x1="15" y1="18" x2="15" y2="18.01"/></svg>
+          <span>রাউট: {{ c.office_label_bn }}</span>
+        </span>
+      </div>
+
+      <!-- Right: Status Badge & Date -->
+      <div class="flex items-center gap-3">
+        <!-- Status Pill -->
+        {% if c.status == 'SUBMITTED' %}
+        <span class="chip bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>নতুন জমা (Submitted)</span>
+        </span>
+        {% elif c.status == 'ROUTED' %}
+        <span class="chip bg-blue-500/20 text-blue-300 border border-blue-500/30 font-bold text-xs flex items-center gap-1.5">
+          <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+          <span>দপ্তরে প্রেরিত (Routed)</span>
+        </span>
+        {% elif c.status == 'IN_REVIEW' %}
+        <span class="chip bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold text-xs flex items-center gap-1.5">
+          <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+          <span>পর্যালোচনাধীন (In Review)</span>
+        </span>
+        {% elif c.status == 'RESOLVED' %}
+        <span class="chip bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-xs flex items-center gap-1.5">
+          <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>নিষ্পত্তি সম্পন্ন (Resolved)</span>
+        </span>
+        {% else %}
+        <span class="chip bg-slate-700/60 text-slate-300 border border-slate-600 font-bold text-xs">
+          সমাপ্ত (Closed)
+        </span>
+        {% endif %}
+
+        <span class="text-xs text-slate-400 flex items-center gap-1">
+          <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>{{ c.created_at|date:"d M Y, h:i A" }}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Student Identity or Whistleblower Anonymous Banner -->
+    <div class="mb-4">
+      {% if c.is_anonymous %}
+      <div class="flex items-center gap-3 rounded-xl border border-purple-500/20 bg-purple-950/30 px-3.5 py-2.5 text-xs text-purple-200">
+        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/30">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <div>
+          <span class="font-bold text-purple-300">সম্পূর্ণ গোপনীয় ও বেনামী আবেদন (Whistleblower / Anonymous)</span>
+          <span class="block text-[11px] text-purple-400/80">শিক্ষার্থীর সুরক্ষার স্বার্থে ডেটাবেজে কোনো পরিচয় বা আইপি সংরক্ষিত হয়নি। শুধুমাত্র ট্র্যাকিং কোডের মাধ্যমে শিক্ষার্থী পোর্টাল থেকে স্ট্যাটাস যাচাই করতে পারবেন।</span>
+        </div>
+      </div>
+      {% elif c.student %}
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-300">
+        <div class="flex items-center gap-2.5">
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30 font-bold font-display">
+            {{ c.student.user.first_name|first|default:"S" }}
+          </span>
+          <div>
+            <span class="font-bold text-white text-[13px]">{{ c.student.user.get_full_name }}</span>
+            <span class="text-slate-400 ml-2 font-mono text-[11.5px] bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700">আইডি: {{ c.student.student_id }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[11.5px] text-slate-400">
+          <span class="chip bg-slate-800 text-slate-300 border border-slate-700">{{ c.student.program.department.name|default:"General" }}</span>
+          {% if c.student.user.email %}
+          <span class="flex items-center gap-1 text-slate-400">
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>{{ c.student.user.email }}</span>
+          </span>
+          {% endif %}
+          {% if c.student.user.phone %}
+          <span class="flex items-center gap-1 text-slate-400 font-mono">
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>{{ c.student.user.phone }}</span>
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs text-slate-400">
+        <span class="font-medium text-slate-300">আবেদনকারী: সাধারণ শিক্ষার্থী (রেজিস্টার্ড)</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Subject & Message Details Container -->
+    <div class="space-y-2 mb-4">
+      <h2 class="font-display text-[16px] font-bold text-white flex items-center gap-2">
+        <span>{{ c.subject }}</span>
+      </h2>
+      <div class="rounded-xl border border-slate-800/90 bg-[#070d18] p-4 text-[13.5px] leading-relaxed text-slate-300 whitespace-pre-line font-sans selection:bg-amber-500/30">
+        {{ c.message }}
+      </div>
+    </div>
+
+    <!-- Official Response / Action Box -->
+    {% if c.response %}
+    <div class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 text-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-emerald-500/20 pb-2 mb-2">
+        <div class="flex items-center gap-1.5 font-bold text-emerald-300">
+          <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>গৃহীত সিদ্ধান্ত / অফিসিয়াল প্রতিক্রিয়া (Recorded Reply)</span>
+        </div>
+        <span class="text-[11px] text-emerald-400/80">হালনাগাদ: {{ c.updated_at|date:"d M Y, h:i A" }}</span>
+      </div>
+      <p class="text-[13px] leading-relaxed text-slate-200">{{ c.response }}</p>
+      <p class="mt-2 text-[10.5px] text-emerald-400/70 italic">* এই প্রতিক্রিয়াটি শিক্ষার্থী তার ড্যাশবোর্ডে ট্র্যাকিং কোড দিয়ে সরাসরি দেখতে পাচ্ছেন।</p>
+    </div>
+    {% else %}
+    <div class="mb-4 flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/40 px-3.5 py-2.5 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <svg class="h-4 w-4 text-amber-500/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>এখনো কোনো আনুষ্ঠানিক প্রতিক্রিয়া বা জবাব প্রদান করা হয়নি।</span>
+      </div>
+      <span class="text-[11px] text-amber-400 font-medium">অপেক্ষমান</span>
+    </div>
+    {% endif %}
+
+    <!-- Card Actions Footer -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-3.5">
+      <!-- Quick Status Action Buttons (One-Click) -->
+      <div class="flex flex-wrap items-center gap-2">
+        {% if c.status == 'SUBMITTED' %}
+        <form method="post" class="inline">{% csrf_token %}
+          <input type="hidden" name="complaint" value="{{ c.pk }}">
+          <input type="hidden" name="action" value="quick_status">
+          <input type="hidden" name="status" value="IN_REVIEW">
+          <button type="submit" class="chip bg-purple-500/20 text-purple-300 border border-purple-500/30 hover:bg-purple-500/30 transition text-xs font-semibold flex items-center gap-1 cursor-pointer">
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>পর্যালোচনা শুরু করুন</span>
+          </button>
+        </form>
+        {% elif c.status == 'IN_REVIEW' or c.status == 'ROUTED' %}
+        <form method="post" class="inline">{% csrf_token %}
+          <input type="hidden" name="complaint" value="{{ c.pk }}">
+          <input type="hidden" name="action" value="quick_status">
+          <input type="hidden" name="status" value="RESOLVED">
+          <button type="submit" class="chip bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition text-xs font-semibold flex items-center gap-1 cursor-pointer">
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>নিষ্পত্তি সম্পন্ন করুন</span>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      <!-- Primary Action: Open Route & Reply Modal -->
+      <div class="flex items-center gap-2">
+        <button type="button"
+                onclick="openRouteModal('{{ c.pk }}', '{{ c.tracking_code }}', '{{ c.subject|escapejs }}', '{{ c.report_to }}', '{{ c.status }}', '{{ c.response|escapejs }}')"
+                class="btn-gold flex items-center gap-1.5 py-1.5 px-4 text-xs font-bold shadow-md shadow-amber-500/10 cursor-pointer">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>রাউট ও প্রতিক্রিয়া দিন (Route &amp; Reply)</span>
+        </button>
+      </div>
+    </div>
+  </article>
+  {% empty %}
+  <!-- Empty State -->
+  <div class="rounded-2xl border border-slate-800 bg-[#0d1627] p-12 text-center">
+    <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-slate-800/60 text-slate-500 border border-slate-700/60 mb-4">
+      <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>
+        <line x1="9" y1="9" x2="15" y2="9"/>
+        <line x1="9" y1="13" x2="13" y2="13"/>
+      </svg>
+    </div>
+    <h3 class="font-display text-lg font-bold text-white mb-1.5">কোনো অভিযোগ বা পরামর্শ পাওয়া যায়নি</h3>
+    <p class="text-xs text-slate-400 max-w-md mx-auto mb-5">
+      আপনার নির্বাচিত ফিল্টার বা অনুসন্ধানের বিপরীতে কোনো রেকর্ড তালিকাভুক্ত নেই। ফিল্টার রিসেট করে পুনরায় চেষ্টা করুন।
+    </p>
+    {% if is_filtered %}
+    <a href="{% url 'adminpanel:complaints' %}" class="btn-gold inline-flex items-center gap-1.5 py-2 px-4 text-xs font-bold">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <span>সকল ফিল্টার রিসেট করুন</span>
+    </a>
+    {% endif %}
+  </div>
   {% endfor %}
 </div>
 
-<div class="space-y-4">
-  {% for c in rows %}
-  <article class="card p-5">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="chip bg-slate-100 text-slate-600">{{ c.get_kind_display }}</span>
-          <span class="chip bg-sky-100 text-sky-700">{{ c.get_report_to_display }}</span>
-          {% if c.is_anonymous %}<span class="chip bg-violet-100 text-violet-700">Anonymous</span>{% endif %}
-          <span class="font-mono text-[11.5px] text-slate-400">{{ c.tracking_code }}</span>
+<!-- ========================================================================= -->
+<!-- Modal: Route to Office & Post Official Reply                              -->
+<!-- ========================================================================= -->
+<div id="routeModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+  <div class="w-full max-w-2xl rounded-3xl border border-slate-800 bg-[#0d1627] p-6 shadow-2xl">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </span>
+        <div>
+          <h3 class="font-display text-[16px] font-bold text-white">অভিযোগ / পরামর্শ রাউটিং ও প্রতিক্রিয়া প্রদান</h3>
+          <p class="text-[11.5px] text-slate-400">ট্র্যাকিং কোড: <span id="modal_tracking_code" class="font-mono font-bold text-amber-400">JC-000000</span></p>
         </div>
-        <h2 class="mt-2 font-display text-[15.5px] font-bold text-slate-900">{{ c.subject }}</h2>
-        <p class="mt-1.5 text-[13.5px] leading-relaxed text-slate-500">{{ c.message }}</p>
-        <p class="mt-2 text-[12px] text-slate-400">{{ c.submitted_by }} &middot; {{ c.created_at|date:"d M Y, h:i A" }}</p>
-        {% if c.response %}<p class="mt-3 rounded-lg bg-slate-50 px-3.5 py-2.5 text-[13px] text-slate-600"><span class="font-semibold">Recorded reply:</span> {{ c.response }}</p>{% endif %}
+      </div>
+      <button type="button" onclick="closeRouteModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition hover:bg-slate-800">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Active Subject Highlight -->
+    <div class="mb-4 rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs">
+      <span class="text-slate-400 block text-[11px] font-semibold mb-0.5">আবেদনের বিষয়:</span>
+      <span id="modal_subject" class="font-bold text-white text-[13px]">বিষয়বস্তু</span>
+    </div>
+
+    <!-- Routing Form -->
+    <form method="post" action="{% url 'adminpanel:complaints' %}" class="space-y-4 text-[13px]">{% csrf_token %}
+      <input type="hidden" name="complaint" id="modal_complaint_id" value="">
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <!-- Target Office Selector -->
+        <div>
+          <label class="label text-slate-300 font-semibold" for="modal_report_to">প্রশাসনিক দপ্তর (Route to Office)</label>
+          <select id="modal_report_to" name="report_to" class="input py-2 text-[13px] bg-slate-900 border-slate-700 text-white rounded-xl">
+            {% for v, l in offices %}
+            <option value="{{ v }}">{{ l }}</option>
+            {% endfor %}
+          </select>
+          <p class="mt-1 text-[11px] text-slate-400">সংশ্লিষ্ট বিভাগ বা দপ্তরে দায়িত্ব প্রেরণ করুন।</p>
+        </div>
+
+        <!-- Status Selector -->
+        <div>
+          <label class="label text-slate-300 font-semibold" for="modal_status">বর্তমান স্ট্যাটাস (Status)</label>
+          <select id="modal_status" name="status" class="input py-2 text-[13px] bg-slate-900 border-slate-700 text-white rounded-xl">
+            {% for v, l in statuses %}
+            <option value="{{ v }}">{{ l }}</option>
+            {% endfor %}
+          </select>
+          <p class="mt-1 text-[11px] text-slate-400">আবেদনের চলমান অবস্থা নির্বাচন করুন।</p>
+        </div>
       </div>
 
-      <form method="post" class="w-full shrink-0 space-y-3 rounded-xl bg-slate-50 p-4 sm:w-72">{% csrf_token %}
-        <input type="hidden" name="complaint" value="{{ c.pk }}">
-        <div><label class="label" for="s{{ c.pk }}">Status</label>
-          <select id="s{{ c.pk }}" name="status" class="input py-2 text-[13px]">
-            {% for v, l in statuses %}<option value="{{ v }}" {% if c.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-        <div><label class="label" for="o{{ c.pk }}">Route to</label>
-          <select id="o{{ c.pk }}" name="report_to" class="input py-2 text-[13px]">
-            {% for v, l in offices %}<option value="{{ v }}" {% if c.report_to == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-        <div><label class="label" for="r{{ c.pk }}">Reply</label>
-          <textarea id="r{{ c.pk }}" name="response" rows="3" class="input py-2 text-[13px]" placeholder="Visible to the student">{{ c.response }}</textarea></div>
-        <button class="btn-gold w-full py-2 text-[12.5px]">Save</button>
-      </form>
-    </div>
-  </article>
-  {% empty %}<div class="card empty">Nothing in this queue.</div>{% endfor %}
+      <!-- Response / Reply Area -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="label text-slate-300 font-semibold mb-0" for="modal_response">অফিসিয়াল জবাব ও সিদ্ধান্ত (Official Response)</label>
+          <span class="text-[11px] text-emerald-400 font-medium">শিক্ষার্থী এটি দেখতে পাবেন</span>
+        </div>
+        <textarea id="modal_response" name="response" rows="4"
+                  class="input py-2.5 text-[13px] bg-slate-900 border-slate-700 text-white placeholder-slate-500 rounded-xl leading-relaxed"
+                  placeholder="গৃহীত ব্যবস্থা বা অফিসিয়াল বক্তব্য লিখুন..."></textarea>
+      </div>
+
+      <!-- Quick Canned Response Templates -->
+      <div>
+        <p class="text-[11.5px] font-semibold text-slate-400 mb-1.5">দ্রুত প্রতিক্রিয়া টেমপ্লেট (Quick Templates):</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setResponseTemplate('অভিযোগটি সংশ্লিষ্ট দপ্তর প্রধানের নিকট প্রয়োজনীয় ব্যবস্থা গ্রহণের জন্য প্রেরণ করা হয়েছে।')"
+                  class="chip bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400 hover:text-white transition text-[11px] cursor-pointer">
+            📌 দপ্তরে প্রেরণ করা হয়েছে
+          </button>
+          <button type="button" onclick="setResponseTemplate('বিষয়টি তদন্তাধীন রয়েছে, দ্রুততম সময়ের মধ্যে যথাযথ পদক্ষেপ গ্রহণ করা হবে।')"
+                  class="chip bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-400 hover:text-white transition text-[11px] cursor-pointer">
+            🔍 তদন্তাধীন রয়েছে
+          </button>
+          <button type="button" onclick="setResponseTemplate('প্রয়োজনীয় তদারকি ও যথাযথ ব্যবস্থা গ্রহণ পূর্বক সমস্যাটির সমাধান নিশ্চিত করা হয়েছে।')"
+                  class="chip bg-slate-800 text-slate-300 border border-slate-700 hover:border-emerald-400 hover:text-white transition text-[11px] cursor-pointer">
+            ✅ সমাধান নিশ্চিত করা হয়েছে
+          </button>
+          <button type="button" onclick="setResponseTemplate('আপনার মূল্যবান পরামর্শের জন্য আন্তরিক ধন্যবাদ। বিষয়টি বিবেচনাপূর্বক ভবিষ্যৎ পরিকল্পনায় অন্তর্ভুক্ত করা হয়েছে।')"
+                  class="chip bg-slate-800 text-slate-300 border border-slate-700 hover:border-cyan-400 hover:text-white transition text-[11px] cursor-pointer">
+            💡 পরামর্শ গৃহীত হয়েছে
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+        <button type="button" onclick="closeRouteModal()" class="btn-ghost text-xs">বাতিল</button>
+        <button type="submit" class="btn-gold text-xs font-bold shadow-lg shadow-amber-500/20">সংরক্ষণ ও কার্যকর করুন (Save &amp; Route)</button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<!-- Scripts -->
+<script>
+function openRouteModal(id, tracking, subject, office, status, response) {
+  document.getElementById('modal_complaint_id').value = id;
+  document.getElementById('modal_tracking_code').textContent = tracking;
+  document.getElementById('modal_subject').textContent = subject;
+  document.getElementById('modal_report_to').value = office;
+  document.getElementById('modal_status').value = status;
+  document.getElementById('modal_response').value = response || '';
+  document.getElementById('routeModal').classList.remove('hidden');
+}
+
+function closeRouteModal() {
+  document.getElementById('routeModal').classList.add('hidden');
+}
+
+function setResponseTemplate(text) {
+  const textarea = document.getElementById('modal_response');
+  textarea.value = text;
+  textarea.focus();
+}
+
+function copyTrackingCode(code, btn) {
+  navigator.clipboard.writeText(code).then(() => {
+    const originalSvg = btn.innerHTML;
+    btn.innerHTML = '<span class="text-[11px] text-emerald-400 font-bold">কপি হয়েছে!</span>';
+    setTimeout(() => {
+      btn.innerHTML = originalSvg;
+    }, 1500);
+  }).catch(() => {
+    // fallback
+    alert('Tracking Code: ' + code);
+  });
+}
+
+// Close modal on click outside backdrop
+document.getElementById('routeModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeRouteModal();
+  }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && !document.getElementById('routeModal').classList.contains('hidden')) {
+    closeRouteModal();
+  }
+});
+</script>
 {% endblock %}

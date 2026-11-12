@@ -1,53 +1,393 @@
 {% extends "adminpanel/base.html" %}
-{% block title %}Add course{% endblock %}
+{% block title %}Add Course &middot; Curriculum Management{% endblock %}
+
 {% block content %}
-<div class="mb-6"><h1 class="page-title">Add course</h1>
-  <p class="page-sub">Course number, title, category, credit, contact hours and course type.</p></div>
-
-<div class="grid gap-5 xl:grid-cols-5">
-  <form method="post" class="card xl:col-span-2">{% csrf_token %}
-    <div class="card-head"><h2 class="card-title">New course</h2></div>
-    <div class="space-y-4 px-5 py-5">
-      <div><label class="label" for="dp">Department</label>
-        <select id="dp" name="department" class="input" required>
-          {% for d in departments %}<option value="{{ d.pk }}">{{ d.code }} &mdash; {{ d.name }}</option>{% endfor %}
-        </select></div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div><label class="label" for="cc">Course number</label><input id="cc" name="course_code" class="input" required placeholder="CSE 3102"></div>
-        <div><label class="label" for="cr">Credit</label><input id="cr" name="credit" type="number" step="0.5" min="0.5" value="3.0" class="input"></div>
-      </div>
-      <div><label class="label" for="ti">Course title</label><input id="ti" name="title" class="input" required placeholder="Data Structures"></div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div><label class="label" for="ca">Category</label>
-          <select id="ca" name="category" class="input">{% for v, l in categories %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
-        <div><label class="label" for="ct">Course type</label>
-          <select id="ct" name="course_type" class="input">{% for v, l in types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
-      </div>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <div><label class="label" for="ch">Contact hours</label><input id="ch" name="contact_hour" type="number" min="1" value="3" class="input"></div>
-        <div><label class="label" for="yr">Year</label><input id="yr" name="year" type="number" min="1" max="5" value="1" class="input"></div>
-        <div><label class="label" for="sm">Semester</label><input id="sm" name="semester" type="number" min="1" max="3" value="1" class="input"></div>
-      </div>
-      <div><label class="label" for="de">Description</label><textarea id="de" name="description" rows="3" class="input"></textarea></div>
-      <button class="btn-gold w-full" type="submit">Add course</button>
+<!-- Page Header & Breadcrumbs -->
+<div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+  <div>
+    <div class="mb-2 flex items-center gap-2 text-[12.5px] font-medium text-slate-400">
+      <a href="{% url 'adminpanel:dashboard' %}" class="transition hover:text-gold-400">Dashboard</a>
+      <span>/</span>
+      <span class="text-slate-500">Curriculum</span>
+      <span>/</span>
+      <span class="font-semibold text-white">Add Course</span>
     </div>
-  </form>
+    <h1 class="page-title flex items-center gap-2.5">
+      <span>Curriculum &amp; Course Management</span>
+    </h1>
+    <p class="page-sub">Define academic courses, assign department curriculums, credit weights, and contact hours.</p>
+  </div>
 
-  <section class="card xl:col-span-3 overflow-hidden">
-    <div class="card-head"><h2 class="card-title">Curriculum ({{ courses|length }} courses)</h2></div>
-    <div class="max-h-[640px] overflow-auto">
-      <table class="tbl">
-        <thead class="sticky top-0"><tr><th>Code</th><th>Title</th><th>Dept</th><th>Category</th><th>Credit</th><th>Y/S</th></tr></thead>
-        <tbody>
-          {% for c in courses %}
-          <tr><td class="font-mono font-semibold text-slate-800">{{ c.course_code }}</td>
-            <td>{{ c.title }}</td><td>{{ c.department.code }}</td>
-            <td><span class="chip bg-slate-100 text-slate-600">{{ c.get_category_display }}</span></td>
-            <td>{{ c.credit }}</td><td>Y{{ c.year }}/S{{ c.semester }}</td></tr>
-          {% empty %}<tr><td colspan="6" class="empty">No courses in the curriculum yet.</td></tr>{% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <div class="flex items-center gap-2.5">
+    <a href="{% url 'adminpanel:course_offer' %}" class="btn-ghost !px-3.5 !py-2 !text-[13px] shadow-sm">
+      <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg>
+      Manage Course Offers &rarr;
+    </a>
+  </div>
 </div>
+
+<!-- Curriculum Snapshot Metric Cards -->
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <!-- Total Courses -->
+  <div class="stat !py-3.5">
+    <span class="stat-ico bg-sky-500/20 text-sky-300">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </span>
+    <div>
+      <p class="font-display text-2xl font-extrabold text-white">{{ courses|length }}</p>
+      <p class="text-[12px] font-medium text-slate-400">Catalog Courses</p>
+    </div>
+  </div>
+
+  <!-- Theory Courses -->
+  <div class="stat !py-3.5">
+    <span class="stat-ico bg-violet-500/20 text-violet-300">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    <div>
+      <p class="font-display text-2xl font-extrabold text-white">{{ theory_count }}</p>
+      <p class="text-[12px] font-medium text-slate-400">Theory Courses</p>
+    </div>
+  </div>
+
+  <!-- Sessional / Labs -->
+  <div class="stat !py-3.5">
+    <span class="stat-ico bg-emerald-500/20 text-emerald-300">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31L4.62 18.23A2 2 0 0 0 6.34 21h11.32a2 2 0 0 0 1.72-2.77L14 9.31V2"/></svg>
+    </span>
+    <div>
+      <p class="font-display text-2xl font-extrabold text-white">{{ lab_count }}</p>
+      <p class="text-[12px] font-medium text-slate-400">Practical &amp; Labs</p>
+    </div>
+  </div>
+
+  <!-- Total Credits -->
+  <div class="stat !py-3.5">
+    <span class="stat-ico bg-amber-500/20 text-amber-300">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+    </span>
+    <div>
+      <p class="font-display text-2xl font-extrabold text-white">{{ total_credits }} <span class="text-[13px] font-semibold text-slate-400">Credits</span></p>
+      <p class="text-[12px] font-medium text-slate-400">Cumulative Load</p>
+    </div>
+  </div>
+</div>
+
+<!-- Main 2-Column Architecture: Form on Left, Directory on Right -->
+<div class="grid gap-6 xl:grid-cols-12">
+  <!-- Left Column: Add Course Form (5 cols on XL) -->
+  <div class="xl:col-span-5">
+    <form method="post" class="card overflow-hidden sticky top-[90px] border-slate-800 shadow-xl">
+      {% csrf_token %}
+      <div class="card-head bg-slate-950/40">
+        <div class="flex items-center gap-2.5">
+          <span class="grid h-8 w-8 place-items-center rounded-lg bg-gold-500/20 text-gold-300">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </span>
+          <div>
+            <h2 class="card-title">Add New Course</h2>
+            <p class="text-[11.5px] text-slate-400">Fill in syllabus parameters to register course</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 p-5">
+        <!-- Department Selector -->
+        <div>
+          <label class="label" for="dp">
+            Academic Department <span class="text-rose-400">*</span>
+          </label>
+          <div class="relative">
+            <select id="dp" name="department" class="input pr-9 appearance-none font-medium" required>
+              {% for d in departments %}
+              <option value="{{ d.pk }}">{{ d.code }} &mdash; Department of {{ d.name }}</option>
+              {% endfor %}
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+
+        <!-- Course Code & Credits (2-col) -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="cc">
+              Course Code <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <input id="cc" name="course_code" class="input font-mono font-bold uppercase" required placeholder="e.g. CSE-3101" maxlength="15">
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400">Standard format: DEPT-XXXX</p>
+          </div>
+
+          <div>
+            <label class="label" for="cr">
+              Credit Hours <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <input id="cr" name="credit" type="number" step="0.5" min="0.5" max="12.0" value="3.0" class="input font-semibold" required>
+            </div>
+            <p class="mt-1 text-[11px] text-slate-400">e.g. 1.5, 3.0, 4.0</p>
+          </div>
+        </div>
+
+        <!-- Course Title -->
+        <div>
+          <label class="label" for="ti">
+            Course Title <span class="text-rose-400">*</span>
+          </label>
+          <input id="ti" name="title" class="input font-medium" required placeholder="e.g. Data Structures &amp; Algorithms">
+        </div>
+
+        <!-- Category & Course Type (2-col) -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="ca">Category</label>
+            <div class="relative">
+              <select id="ca" name="category" class="input pr-9 appearance-none">
+                {% for v, l in categories %}
+                <option value="{{ v }}">{{ l }}</option>
+                {% endfor %}
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="ct">Course Type</label>
+            <div class="relative">
+              <select id="ct" name="course_type" class="input pr-9 appearance-none">
+                {% for v, l in types %}
+                <option value="{{ v }}">{{ l }}</option>
+                {% endfor %}
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Hours, Year, Semester (3-col) -->
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label class="label" for="ch">Weekly Hours</label>
+            <input id="ch" name="contact_hour" type="number" min="1" max="40" value="3" class="input" placeholder="3">
+          </div>
+          <div>
+            <label class="label" for="yr">Academic Year</label>
+            <select id="yr" name="year" class="input">
+              <option value="1">Year 1</option>
+              <option value="2">Year 2</option>
+              <option value="3">Year 3</option>
+              <option value="4">Year 4</option>
+              <option value="5">Year 5</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="sm">Semester</label>
+            <select id="sm" name="semester" class="input">
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Course Description -->
+        <div>
+          <label class="label" for="de">Course Outline &amp; Syllabus Description</label>
+          <textarea id="de" name="description" rows="3" class="input" placeholder="Summary of course objectives, prerequisite modules, or topics covered..."></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button class="btn-gold w-full !py-3 shadow-lg hover:shadow-xl transition-all" type="submit">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Add Course to Curriculum
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Column: Course Directory Table (7 cols on XL) -->
+  <div class="xl:col-span-7">
+    <section class="card overflow-hidden border-slate-800 shadow-xl">
+      <div class="card-head bg-slate-950/40 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="card-title">Curriculum Directory</h2>
+            <span class="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-300">
+              <span id="visibleCourseCount">{{ courses|length }}</span> Courses
+            </span>
+          </div>
+          <p class="text-[12px] text-slate-400">Complete catalog of approved syllabus subjects</p>
+        </div>
+
+        <!-- Interactive Search Box -->
+        <div class="relative w-full sm:w-64">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="courseFilter" type="text" placeholder="Filter code, title, dept..." class="w-full rounded-xl border border-slate-700 bg-slate-950/70 py-1.5 pl-8 pr-3 text-[12.5px] text-white outline-none transition placeholder:text-slate-500 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20">
+        </div>
+      </div>
+
+      <!-- Department Filter Pills Strip -->
+      <div class="flex items-center gap-1.5 overflow-x-auto border-b border-slate-800 bg-slate-950/70 px-4 py-2 text-[12px]">
+        <span class="text-slate-400 text-[11px] font-semibold uppercase mr-1">Filter:</span>
+        <button type="button" class="dept-btn rounded-lg bg-gold-500 px-2.5 py-1 text-[11.5px] font-bold text-ink-950 transition active:scale-95" data-dept="ALL">
+          All
+        </button>
+        {% for d in departments %}
+        <button type="button" class="dept-btn rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11.5px] font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white active:scale-95" data-dept="{{ d.code }}">
+          {{ d.code }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="max-h-[640px] overflow-auto">
+        <table class="tbl" id="coursesTable">
+          <thead class="sticky top-0 z-10 bg-slate-950/95 backdrop-blur-sm border-b border-slate-800">
+            <tr>
+              <th>Code</th>
+              <th>Course Title</th>
+              <th>Department</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Credit</th>
+              <th>Year / Sem</th>
+            </tr>
+          </thead>
+          <tbody id="courseTableBody">
+            {% for c in courses %}
+            <tr class="course-row transition hover:bg-slate-800/40" data-code="{{ c.course_code|lower }}" data-title="{{ c.title|lower }}" data-dept="{{ c.department.code }}">
+              <td>
+                <span class="inline-block rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 font-mono text-[12px] font-bold text-slate-200">
+                  {{ c.course_code }}
+                </span>
+              </td>
+              <td>
+                <div class="max-w-[220px]">
+                  <p class="font-semibold text-[13.5px] text-white leading-snug truncate" title="{{ c.title }}">{{ c.title }}</p>
+                  {% if c.description %}
+                  <p class="mt-0.5 line-clamp-1 text-[11.5px] text-slate-400" title="{{ c.description }}">{{ c.description }}</p>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <span class="chip border border-sky-500/30 bg-sky-500/20 text-sky-300 font-semibold !text-[11px]">
+                  {{ c.department.code }}
+                </span>
+              </td>
+              <td>
+                {% if c.category == 'COMPULSORY' %}
+                <span class="chip border border-emerald-500/30 bg-emerald-500/20 text-emerald-300 !text-[10.5px]">Compulsory</span>
+                {% elif c.category == 'OPTIONAL' %}
+                <span class="chip border border-amber-500/30 bg-amber-500/20 text-amber-300 !text-[10.5px]">Optional</span>
+                {% else %}
+                <span class="chip border border-slate-700 bg-slate-800 text-slate-300 !text-[10.5px]">{{ c.get_category_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if c.course_type == 'THEORY' %}
+                <span class="chip border border-violet-500/30 bg-violet-500/20 text-violet-300 !text-[10.5px]">Theory</span>
+                {% elif c.course_type == 'PRACTICAL' %}
+                <span class="chip border border-teal-500/30 bg-teal-500/20 text-teal-300 !text-[10.5px]">Lab / Sessional</span>
+                {% else %}
+                <span class="chip border border-indigo-500/30 bg-indigo-500/20 text-indigo-300 !text-[10.5px]">{{ c.get_course_type_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="font-display text-[13px] font-bold text-white">{{ c.credit }}</span>
+                <span class="block text-[10.5px] text-slate-400">{{ c.contact_hour }} hrs/wk</span>
+              </td>
+              <td>
+                <span class="inline-flex items-center rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                  Yr {{ c.year }}, Sem {{ c.semester }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr id="emptyRow">
+              <td colspan="7" class="empty">No courses in the curriculum yet. Create your first course above.</td>
+            </tr>
+            {% endfor %}
+            <tr id="noMatchRow" class="hidden">
+              <td colspan="7" class="empty py-10">
+                <span class="block text-[15px] font-semibold text-slate-300">No matching courses found</span>
+                <span class="mt-1 block text-[12px] text-slate-500">Try modifying your search or department filter.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Footer Overview -->
+      <div class="border-t border-slate-800 bg-slate-950/40 px-5 py-3 text-[12px] text-slate-400 flex items-center justify-between">
+        <span>Showing <strong id="showingCount" class="text-white">{{ courses|length }}</strong> of {{ courses|length }} courses</span>
+        <span class="font-medium text-slate-500">Jamalpur Science and Technology University</span>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('courseFilter');
+    const deptButtons = document.querySelectorAll('.dept-btn');
+    const rows = document.querySelectorAll('.course-row');
+    const noMatchRow = document.getElementById('noMatchRow');
+    const visibleCountEl = document.getElementById('visibleCourseCount');
+    const showingCountEl = document.getElementById('showingCount');
+    let activeDept = 'ALL';
+
+    function filterTable() {
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      let matchCount = 0;
+
+      rows.forEach(function(row) {
+        const code = row.getAttribute('data-code') || '';
+        const title = row.getAttribute('data-title') || '';
+        const dept = row.getAttribute('data-dept') || '';
+
+        const matchesDept = (activeDept === 'ALL' || dept === activeDept);
+        const matchesQuery = (!q || code.includes(q) || title.includes(q) || dept.toLowerCase().includes(q));
+
+        if (matchesDept && matchesQuery) {
+          row.style.display = '';
+          matchCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      if (noMatchRow) {
+        if (matchCount === 0 && rows.length > 0) {
+          noMatchRow.classList.remove('hidden');
+        } else {
+          noMatchRow.classList.add('hidden');
+        }
+      }
+
+      if (visibleCountEl) visibleCountEl.textContent = matchCount;
+      if (showingCountEl) showingCountEl.textContent = matchCount;
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', filterTable);
+    }
+
+    deptButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        deptButtons.forEach(function(b) {
+          b.classList.remove('bg-gold-500', 'text-ink-950', 'font-bold');
+          b.classList.add('border', 'border-slate-700', 'bg-slate-800/80', 'text-slate-300', 'font-medium');
+        });
+        btn.classList.remove('border', 'border-slate-700', 'bg-slate-800/80', 'text-slate-300', 'font-medium');
+        btn.classList.add('bg-gold-500', 'text-ink-950', 'font-bold');
+        activeDept = btn.getAttribute('data-dept');
+        filterTable();
+      });
+    });
+  });
+</script>
 {% endblock %}
