@@ -1,0 +1,237 @@
+{% extends "chairmanpanel/base.html" %}
+{% block title %}Dashboard &middot; বিভাগীয় চেয়ারম্যান প্যানেল{% endblock %}
+{% block content %}
+
+<!-- Chairman Executive Welcome Banner -->
+<div class="mb-8 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#0b1c3d] via-[#102a5c] to-[#0c1836] p-7 sm:p-9 text-white shadow-2xl border border-blue-500/30 relative overflow-hidden backdrop-blur-md">
+  <!-- Ambient background glow elements -->
+  <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl pointer-events-none"></div>
+  <div class="absolute -left-10 -top-10 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+
+  <div class="relative z-10">
+    <div class="flex items-center gap-2.5">
+      <span class="rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 px-3.5 py-1 text-[11px] font-extrabold text-emerald-300 border border-emerald-500/40 shadow-sm flex items-center gap-1.5">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        চেয়ারম্যান অফিসিয়াল পোর্টাল
+      </span>
+      <span class="text-[12.5px] text-blue-200 font-medium">&bull; Department of {{ department.name }}</span>
+    </div>
+    <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+      স্বাগতম, প্রফেসর {{ teacher.user.display_name }}
+    </h1>
+    <p class="mt-1.5 text-[14px] text-blue-200/90 font-serif leading-relaxed">
+      বিভাগীয় চেয়ারম্যান, {{ department.name }} বিভাগ &bull; জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (JSTU)
+    </p>
+  </div>
+
+  <div class="relative z-10 flex flex-wrap items-center gap-3">
+    <a href="{% url 'chairmanpanel:applications' %}"
+       class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 px-5 py-3 text-[13.5px] font-extrabold text-slate-950 shadow-lg shadow-emerald-500/30 transition active:scale-95">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+      <span>সনদপত্র আবেদন যাচাই ({{ pending_apps_count }})</span>
+    </a>
+    <a href="{% url 'chairmanpanel:signature' %}"
+       class="inline-flex items-center gap-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-blue-300/30 px-4 py-3 text-[13px] font-bold text-white transition backdrop-blur-md shadow-md">
+      <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>স্বাক্ষর ও সিল</span>
+    </a>
+  </div>
+</div>
+
+<!-- 4 Key Stat Divs / Cards (Vibrant, Colorful & Attractive) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+
+  <!-- 1. Pending Applications (Amber / Orange Glow Theme) -->
+  <div class="rounded-3xl border border-amber-500/40 bg-gradient-to-br from-amber-500/20 via-slate-900/90 to-amber-950/40 p-6 shadow-xl shadow-amber-950/20 backdrop-blur-md hover:border-amber-400/60 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-extrabold uppercase tracking-wider text-amber-300">অপেক্ষমান সনদপত্র আবেদন</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 group-hover:scale-110 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-amber-300 font-display tracking-tight">{{ pending_apps_count }}</span>
+      <span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-300 border border-amber-500/40 animate-pulse">স্বাক্ষর অপেক্ষমান</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-300">বিভাগীয় শিক্ষার্থীদের দাখিলকৃত আবেদন</p>
+  </div>
+
+  <!-- 2. Approved Applications (Emerald / Green Glow Theme) -->
+  <div class="rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/20 via-slate-900/90 to-emerald-950/40 p-6 shadow-xl shadow-emerald-950/20 backdrop-blur-md hover:border-emerald-400/60 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-extrabold uppercase tracking-wider text-emerald-300">অনুমোদিত ও সুপারিশকৃত</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 group-hover:scale-110 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-emerald-300 font-display tracking-tight">{{ approved_apps_count }}</span>
+      <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300 border border-emerald-500/40">ক্লিয়ারেন্স সম্পন্ন</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-300">পরীক্ষা নিয়ন্ত্রণ দপ্তরে প্রেরিত</p>
+  </div>
+
+  <!-- 3. Total Students (Blue / Cyan Glow Theme) -->
+  <div class="rounded-3xl border border-sky-500/40 bg-gradient-to-br from-sky-500/20 via-slate-900/90 to-blue-950/40 p-6 shadow-xl shadow-sky-950/20 backdrop-blur-md hover:border-sky-400/60 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-extrabold uppercase tracking-wider text-sky-300">বিভাগের শিক্ষার্থী সংখ্যা</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-sky-500/20 text-sky-400 border border-sky-500/40 group-hover:scale-110 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-sky-300 font-display tracking-tight">{{ total_students }}</span>
+      <span class="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-300 border border-sky-500/40">নিবন্ধিত শিক্ষার্থী</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-300">CSE প্রোগ্রাম অন্তর্ভুক্ত</p>
+  </div>
+
+  <!-- 4. Faculty Members (Purple / Indigo Glow Theme) -->
+  <div class="rounded-3xl border border-purple-500/40 bg-gradient-to-br from-purple-500/20 via-slate-900/90 to-indigo-950/40 p-6 shadow-xl shadow-purple-950/20 backdrop-blur-md hover:border-purple-400/60 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-extrabold uppercase tracking-wider text-purple-300">বিভাগীয় শিক্ষক সংখ্যা</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-500/40 group-hover:scale-110 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-purple-300 font-display tracking-tight">{{ total_faculty }}</span>
+      <span class="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-purple-300 border border-purple-500/40">শিক্ষক ও কর্মকর্তা</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-300">একাডেমিক দায়িত্বপ্রাপ্ত</p>
+  </div>
+
+</div>
+
+<!-- Signature Profile Card (Colored Blue-Indigo Card) -->
+<div class="mb-8 rounded-3xl border border-blue-500/30 bg-gradient-to-br from-[#0c1938]/90 via-[#0e1d42]/90 to-[#0c1733]/90 p-6 sm:p-7 shadow-2xl backdrop-blur-md">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blue-900/60 pb-5">
+    <div>
+      <h2 class="text-[16px] font-extrabold text-white font-display flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/40">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+        <span>চেয়ারম্যান মহোদয়ের অফিশিয়াল ডিজিটাল স্বাক্ষর ও সিল স্ট্যাটাস</span>
+      </h2>
+      <p class="text-[12.5px] text-slate-300 mt-1">শিক্ষার্থীর সনদপত্র আবেদনে এই ডিজিটাল স্বাক্ষর ও সিল স্বয়ংক্রিয়ভাবে অঙ্কিত হবে।</p>
+    </div>
+
+    <a href="{% url 'chairmanpanel:signature' %}"
+       class="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white border border-blue-400/40 px-4 py-2 text-[12.5px] font-bold shadow-md shadow-blue-600/30 transition active:scale-95">
+      স্বাক্ষর পরিবর্তন / আপলোড করুন &rarr;
+    </a>
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center gap-6">
+    <div class="h-24 w-56 rounded-2xl border-2 border-dashed border-blue-500/40 bg-white p-2.5 grid place-items-center shadow-inner">
+      {% if teacher.signature %}
+      <img src="{{ teacher.signature.url }}" alt="Chairman Signature" class="max-h-20 object-contain">
+      {% else %}
+      <span class="text-[11.5px] text-rose-500 font-bold italic text-center">[ডিফল্ট স্বাক্ষর যুক্ত করুন]</span>
+      {% endif %}
+    </div>
+
+    <div class="flex-1 min-w-[280px]">
+      <div class="space-y-1.5 text-[13px]">
+        <p><strong class="text-blue-300">স্বাক্ষরকারী:</strong> <span class="text-white font-semibold">{{ teacher.user.display_name }} ({{ teacher.get_designation_display }})</span></p>
+        <p><strong class="text-blue-300">সিল টেক্সট:</strong> <span class="font-serif text-amber-200">"{{ teacher.official_seal|default:'চেয়ারম্যান, কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং বিভাগ' }}"</span></p>
+        <p class="text-[11.5px] text-slate-400">প্রতিটি আবেদনে অনুমোদনের সাথে সাথে অফিশিয়াল কপিতে এই ডিজিটাল স্বাক্ষর ও সিল অঙ্কিত হবে।</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Certificate Applications Table Card (Colored Navy/Slate Container) -->
+<div class="rounded-3xl border border-blue-900/50 bg-[#0a1329]/95 shadow-2xl overflow-hidden backdrop-blur-md">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blue-900/60 p-6 bg-gradient-to-r from-[#0d1a3a] to-[#0a142c]">
+    <div>
+      <h2 class="text-[16px] font-extrabold text-white font-display flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        </span>
+        <span>সাম্প্রতিক সনদপত্র প্রত্যাহারের আবেদনসমূহ (Recent Clearance Queue)</span>
+      </h2>
+      <p class="text-[12.5px] text-slate-300 mt-0.5">বিভাগীয় শিক্ষার্থীদের কাছ থেকে প্রাপ্ত ক্লিয়ারেন্স ও সুপারিশের আবেদন</p>
+    </div>
+
+    <a href="{% url 'chairmanpanel:applications' %}" class="text-[12.5px] font-extrabold text-blue-400 hover:text-blue-300 flex items-center gap-1">
+      <span>সকল আবেদন দেখুন ({{ total_apps_count }})</span>
+      <span>&rarr;</span>
+    </a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="bg-[#081022] text-[11px] uppercase tracking-wider text-slate-400 border-b border-blue-900/60 font-bold">
+        <tr>
+          <th class="py-3.5 px-5">Tracking No &amp; Date</th>
+          <th class="py-3.5 px-5">শিক্ষার্থীর বিবরণ</th>
+          <th class="py-3.5 px-5">সনদপত্রের প্রকার</th>
+          <th class="py-3.5 px-5">বিতরণ গতি</th>
+          <th class="py-3.5 px-5">ক্লিয়ারেন্স স্ট্যাটাস</th>
+          <th class="py-3.5 px-5 text-right">পদক্ষেপ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blue-950/70">
+        {% for a in recent_apps %}
+        <tr class="hover:bg-blue-950/40 transition">
+          <td class="py-4 px-5">
+            <span class="font-mono font-bold text-sky-400 block text-[13.5px]">{{ a.tracking_no }}</span>
+            <span class="text-[11px] text-slate-400">{{ a.applied_at|date:"d M Y, h:i A" }}</span>
+          </td>
+          <td class="py-4 px-5">
+            <span class="font-bold text-white block text-[13.5px]">{{ a.name_bn }}</span>
+            <span class="text-[11.5px] font-mono text-slate-300 uppercase font-semibold">{{ a.name_en }}</span>
+            <span class="text-[11px] text-slate-400 block">ID: <strong class="text-slate-200">{{ a.student_reg_id }}</strong> &bull; {{ a.session }}</span>
+          </td>
+          <td class="py-4 px-5 font-serif text-slate-200">
+            {{ a.get_certificate_type_display }}
+          </td>
+          <td class="py-4 px-5">
+            {% if a.delivery_type == 'URGENT' %}
+            <span class="rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold px-2.5 py-0.5 text-[11px]">
+              জরুরি (৩ দিন)
+            </span>
+            {% else %}
+            <span class="rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold px-2.5 py-0.5 text-[11px]">
+              সাধারণ (১০ দিন)
+            </span>
+            {% endif %}
+          </td>
+          <td class="py-4 px-5">
+            {% if a.dept_clearance_status == 'APPROVED' %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1 text-[11px] font-bold">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              অনুমোদিত ও স্বাক্ষরিত
+            </span>
+            {% elif a.dept_clearance_status == 'REJECTED' %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 px-3 py-1 text-[11px] font-bold">
+              আপত্তি / বাতিল
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 text-[11px] font-bold animate-pulse">
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              অপেক্ষমান
+            </span>
+            {% endif %}
+          </td>
+          <td class="py-4 px-5 text-right">
+            <a href="{% url 'chairmanpanel:application_detail' a.pk %}"
+               class="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-1.5 text-[12px] font-bold text-white shadow-md shadow-blue-600/30 transition active:scale-95">
+              যাচাই ও স্বাক্ষর
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="p-10 text-center text-slate-400">
+            বর্তমানে কোনো নতুন সনদপত্র আবেদন নেই।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

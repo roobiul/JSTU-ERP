@@ -11,6 +11,8 @@ urlpatterns = [
     path("gate/", include("accounts.urls")),
     path("student/", include("studentpanel.urls")),
     path("teacher/", include("teacherpanel.urls")),
+    path("chairman/", include("chairmanpanel.urls")),
+    path("provost/", include("provostpanel.urls")),
     path("registrar/", include("adminpanel.urls")),
     path("portal/", include("portal.urls")),
     path("", RedirectView.as_view(pattern_name="accounts:gate", permanent=False)),

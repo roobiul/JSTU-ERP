@@ -1,0 +1,62 @@
+{% extends "chairmanpanel/base.html" %}
+{% block title %}Department Faculty &middot; বিভাগীয় চেয়ারম্যান প্যানেল{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <div class="flex items-center gap-2">
+    <span class="rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 px-3 py-0.5 text-[11px] font-bold">
+      {{ department.name }}
+    </span>
+  </div>
+  <h1 class="text-2xl sm:text-3xl font-extrabold text-white font-display mt-2">বিভাগীয় শিক্ষক ও ফ্যাকাল্টি সদস্যবৃন্দ</h1>
+  <p class="text-[13.5px] text-slate-300">Department of {{ department.name }} এর সম্মানিত শিক্ষক ও গবেষকবৃন্দ।</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for f in faculty_list %}
+  <div class="rounded-3xl border {% if f.is_chairman %}border-amber-400/60 bg-gradient-to-br from-[#122450] via-[#0f1d42] to-[#0b1633] ring-1 ring-amber-400/30{% else %}border-blue-900/60 bg-gradient-to-br from-[#0b1636] to-[#081229]{% endif %} p-6 shadow-xl backdrop-blur-md hover:scale-[1.02] transition duration-200">
+    <div class="flex items-start gap-4">
+      <div class="h-14 w-14 rounded-2xl {% if f.is_chairman %}bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950{% else %}bg-gradient-to-br from-blue-600 to-indigo-600 text-white{% endif %} grid place-items-center font-extrabold text-lg shrink-0 overflow-hidden shadow-lg">
+        {% if f.user.avatar_url %}
+        <img src="{{ f.user.avatar_url }}" alt="{{ f.user.display_name }}" class="h-full w-full object-cover">
+        {% else %}
+        {{ f.user.initials }}
+        {% endif %}
+      </div>
+
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-white text-[15.5px] truncate">{{ f.user.display_name }}</h3>
+        <p class="text-[12.5px] font-bold text-sky-400 mt-0.5">{{ f.get_designation_display }}</p>
+        {% if f.is_chairman %}
+        <span class="mt-1.5 inline-block rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 text-[10.5px] font-extrabold shadow-sm">
+          বিভাগীয় চেয়ারম্যান (Chairman)
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mt-5 pt-4 border-t border-blue-900/60 space-y-2 text-[12.5px] text-slate-300">
+      <p class="flex items-center gap-2">
+        <span class="text-blue-400 font-mono text-[11px] font-bold uppercase">Employee ID:</span>
+        <span class="font-mono font-bold text-white">{{ f.employee_id }}</span>
+      </p>
+      <p class="flex items-center gap-2 truncate">
+        <span class="text-blue-400 text-[11px] font-bold uppercase">Email:</span>
+        <span class="font-mono text-sky-300">{{ f.user.email }}</span>
+      </p>
+      {% if f.user.phone %}
+      <p class="flex items-center gap-2">
+        <span class="text-blue-400 text-[11px] font-bold uppercase">Phone:</span>
+        <span class="font-mono text-slate-200">{{ f.user.phone }}</span>
+      </p>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-span-3 rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-12 text-center text-slate-400">
+    কোনো শিক্ষক রেকর্ড পাওয়া যায়নি।
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

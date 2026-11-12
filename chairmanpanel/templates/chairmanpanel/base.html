@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}বিভাগীয় চেয়ারম্যান প্যানেল{% endblock %} &middot; JSTU ERP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        body: ['Inter', 'system-ui', 'sans-serif'],
+        bengali: ['"Noto Serif Bengali"', 'serif'],
+      },
+      colors: {
+        chair: {
+          50: '#eff6ff',
+          100: '#dbeafe',
+          200: '#bfdbfe',
+          500: '#3b82f6',
+          600: '#2563eb',
+          700: '#1d4ed8',
+          800: '#1e40af',
+          900: '#1e3a8a',
+          950: '#0b1329',
+        },
+      },
+    },
+  },
+};
+</script>
+<style>
+  /* Standard pure CSS scrollbars and layout */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #0f172a;
+  }
+  .mesh-bg {
+    background-color: #080e1e;
+    background-image: 
+      radial-gradient(at 10% 10%, rgba(30, 58, 138, 0.35) 0px, transparent 50%),
+      radial-gradient(at 90% 15%, rgba(14, 165, 233, 0.25) 0px, transparent 45%),
+      radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.2) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+</style>
+</head>
+
+<body class="h-full mesh-bg font-body text-slate-200 antialiased">
+
+<!-- Top Executive Header -->
+<header class="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between gap-4 bg-[#091124]/90 backdrop-blur-md px-4 sm:px-6 shadow-xl border-b border-blue-900/40">
+  <div class="flex items-center gap-3">
+    <button id="menuBtn" class="grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-slate-300 hover:bg-white/10 lg:hidden transition">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href="{% url 'chairmanpanel:dashboard' %}" class="flex items-center gap-3 transition hover:opacity-95">
+      <img src="{{ jstu.LOGO_URL|default:'https://i.postimg.cc/k4bT0z3Z/jstu-logo.png' }}" alt="JSTU Logo"
+           class="h-11 w-11 rounded-xl bg-white p-1 object-contain shadow-md ring-1 ring-white/30">
+      <div>
+        <p class="font-display text-[15px] font-extrabold leading-tight text-white tracking-tight flex items-center gap-2">
+          <span>{{ jstu.SHORT_NAME|default:'JSTU' }} &bull; বিভাগীয় চেয়ারম্যান প্যানেল</span>
+          <span class="rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 text-[10px] px-2.5 py-0.5 border border-emerald-500/40 font-bold uppercase tracking-wider shadow-sm">
+            Office of Chairman
+          </span>
+        </p>
+        <p class="text-[11.5px] text-blue-300/80">Department of {{ department.name }}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <!-- Certificate Clearance Quick Alert Badge -->
+    <a href="{% url 'chairmanpanel:applications' %}"
+       class="relative hidden sm:flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-950 to-indigo-950 hover:from-blue-900 hover:to-indigo-900 px-3.5 py-2 text-[12px] font-bold text-white border border-blue-500/30 shadow-md transition">
+      <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+      <span>সনদপত্র ছাড়পত্র কিউ</span>
+      {% if pending_apps_count %}
+      <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-md shadow-rose-500/40 animate-pulse">{{ pending_apps_count }}</span>
+      {% endif %}
+    </a>
+
+    <!-- Chairman User Identity Card -->
+    <div class="flex items-center gap-3 border-l border-blue-900/60 pl-3.5">
+      <div class="text-right hidden md:block">
+        <p class="text-[13.5px] font-bold text-white leading-tight">{{ teacher.user.display_name }}</p>
+        <p class="text-[11px] text-blue-300">চেয়ারম্যান &bull; {{ department.code }} বিভাগ</p>
+      </div>
+      <div class="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 border border-blue-400/40 grid place-items-center text-white font-extrabold text-sm shadow-md overflow-hidden">
+        {% if teacher.user.avatar_url %}
+        <img src="{{ teacher.user.avatar_url }}" alt="{{ teacher.user.display_name }}" class="h-full w-full object-cover">
+        {% else %}
+        <span>{{ teacher.user.initials }}</span>
+        {% endif %}
+      </div>
+      <a href="{% url 'accounts:sign_out' %}" title="লগ আউট"
+         class="grid h-9 w-9 place-items-center rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Sidebar Overlay (Mobile) -->
+<div id="overlay" class="fixed inset-0 z-30 hidden bg-slate-950/70 backdrop-blur-sm lg:hidden"></div>
+
+<!-- Sidebar Navigation -->
+<aside id="sidebar" class="custom-scrollbar fixed inset-y-0 left-0 top-[72px] z-30 flex w-64 -translate-x-full flex-col justify-between overflow-y-auto border-r border-blue-900/40 bg-[#091124]/95 backdrop-blur-md shadow-2xl transition-transform duration-200 lg:translate-x-0">
+  <nav class="py-4 space-y-1">
+    <p class="px-5 pb-1.5 pt-3 text-[10px] font-bold uppercase tracking-wider text-blue-400">চেয়ারম্যান অফিস &bull; প্রধান মেন্যু</p>
+
+    <a href="{% url 'chairmanpanel:dashboard' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'dashboard' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'dashboard' %}text-white{% else %}text-blue-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>ড্যাশবোর্ড (Dashboard)</span>
+    </a>
+
+    <!-- Semester Exam Form Fill-up Approvals Link -->
+    <a href="{% url 'chairmanpanel:exam_approvals' %}"
+       class="mx-3 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'exam_approvals' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <div class="flex items-center gap-3">
+        <svg class="h-4 w-4 {% if active == 'exam_approvals' %}text-white{% else %}text-emerald-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>পরীক্ষা ফরম পূরণ অনুমোদন</span>
+      </div>
+      {% if pending_exam_approvals_count %}
+      <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-md shadow-rose-500/40">{{ pending_exam_approvals_count }}</span>
+      {% endif %}
+    </a>
+
+    <!-- Student Admit Cards Directory Link -->
+    <a href="{% url 'chairmanpanel:admit_cards' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'admit_cards' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'admit_cards' %}text-white{% else %}text-amber-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>শিক্ষার্থীদের প্রবেশপত্র (Admit Cards)</span>
+    </a>
+
+    <a href="{% url 'chairmanpanel:applications' %}"
+       class="mx-3 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'applications' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <div class="flex items-center gap-3">
+        <svg class="h-4 w-4 {% if active == 'applications' %}text-white{% else %}text-amber-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        <span>সনদপত্র ছাড়পত্র ও সুপারিশ</span>
+      </div>
+      {% if pending_apps_count %}
+      <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white shadow-md shadow-rose-500/40">{{ pending_apps_count }}</span>
+      {% endif %}
+    </a>
+
+    <a href="{% url 'chairmanpanel:signature' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'signature' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'signature' %}text-white{% else %}text-emerald-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>ডিজিটাল স্বাক্ষর ও সিল</span>
+    </a>
+
+    <p class="px-5 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-wider text-blue-400">বিভাগীয় তথ্য &bull; ডিপার্টমেন্ট</p>
+
+    <a href="{% url 'chairmanpanel:students' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'students' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'students' %}text-white{% else %}text-sky-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>বিভাগীয় শিক্ষার্থী তালিকা</span>
+    </a>
+
+    <a href="{% url 'chairmanpanel:faculty' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'faculty' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'faculty' %}text-white{% else %}text-purple-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>
+      <span>শিক্ষক ও ফ্যাকাল্টি সদস্য</span>
+    </a>
+
+    <p class="px-5 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-wider text-blue-400">অ্যাকাউন্ট সেটিংস</p>
+
+    <a href="{% url 'chairmanpanel:profile' %}"
+       class="mx-3 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition {% if active == 'profile' %}bg-gradient-to-r from-blue-600 to-indigo-600 font-bold text-white shadow-lg shadow-blue-600/30 border border-blue-400/30{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+      <svg class="h-4 w-4 {% if active == 'profile' %}text-white{% else %}text-teal-400{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+      <span>চেয়ারম্যান প্রোফাইল</span>
+    </a>
+
+
+  </nav>
+
+  <div class="p-4 border-t border-blue-900/40 bg-gradient-to-b from-transparent to-blue-950/40">
+    <div class="rounded-2xl border border-blue-500/30 bg-blue-950/50 p-3.5 shadow-inner">
+      <p class="text-[10.5px] font-bold text-blue-300 uppercase tracking-wider">ডিপার্টমেন্ট কোড</p>
+      <p class="text-[13px] font-extrabold text-white mt-0.5">{{ department.name }} ({{ department.code }})</p>
+      <div class="mt-2 flex items-center justify-between text-[11px] text-blue-300/70">
+        <span>{{ department.faculty_name|default:"Faculty of Engineering" }}</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Page Content -->
+<main class="min-h-screen pt-[72px] lg:pl-64">
+  <div class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="mb-6 space-y-2.5">
+      {% for m in messages %}
+      <div class="flex items-center justify-between rounded-2xl p-4 text-[13px] font-medium shadow-lg border backdrop-blur-md
+                  {% if m.tags == 'error' %}border-rose-500/40 bg-rose-500/15 text-rose-200
+                  {% elif m.tags == 'warning' %}border-amber-500/40 bg-amber-500/15 text-amber-200
+                  {% else %}border-emerald-500/40 bg-emerald-500/15 text-emerald-200{% endif %}">
+        <div class="flex items-center gap-2.5">
+          {% if m.tags == 'error' %}
+          <svg class="h-5 w-5 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          {% elif m.tags == 'warning' %}
+          <svg class="h-5 w-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          {% else %}
+          <svg class="h-5 w-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          {% endif %}
+          <span>{{ m }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+  </div>
+</main>
+
+<script>
+const menuBtn = document.getElementById('menuBtn');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+
+if (menuBtn && sidebar && overlay) {
+  menuBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+  });
+  overlay.addEventListener('click', () => {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('hidden');
+  });
+}
+</script>
+
+</body>
+</html>

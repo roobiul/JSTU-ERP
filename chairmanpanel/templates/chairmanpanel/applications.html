@@ -1,0 +1,261 @@
+{% extends "chairmanpanel/base.html" %}
+{% block title %}Certificate Clearance Queue &middot; বিভাগীয় চেয়ারম্যান প্যানেল{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 px-3 py-0.5 text-[11px] font-bold">
+        {{ department.name }}
+      </span>
+      <span class="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-0.5 text-[11px] font-bold">Chairman Clearance</span>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-white font-display mt-2">সনদপত্র ছাড়পত্র ও ডিজিটাল স্বাক্ষর কিউ</h1>
+    <p class="text-[13.5px] text-slate-300">শিক্ষার্থীদের সনদপত্র উত্তোলন আবেদন যাচাই, একাডেমিক দেনা-পাওনা পর্যালোচনা ও ডিজিটাল স্বাক্ষর অনুমোদন।</p>
+  </div>
+
+  <a href="{% url 'chairmanpanel:signature' %}"
+     class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-4 py-2.5 text-[13px] font-bold text-white shadow-lg shadow-blue-500/25 transition active:scale-95">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>ডিফল্ট স্বাক্ষর ও সিল প্রোফাইল</span>
+  </a>
+</div>
+
+<!-- Queue Table Card (Colored Dark Container) -->
+<div class="rounded-3xl border border-blue-900/50 bg-[#0a1329]/95 shadow-2xl overflow-hidden backdrop-blur-md">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blue-900/60 p-5 sm:p-6 bg-gradient-to-r from-[#0d1a3a] to-[#0a142c]">
+    <!-- Filter Tabs (Vibrant Colored Pills) -->
+    <div class="flex flex-wrap items-center gap-2 text-[12.5px]">
+      <a href="{% url 'chairmanpanel:applications' %}"
+         class="rounded-xl px-4 py-2 font-bold transition {% if not status_filter %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30 border border-blue-400/40{% else %}bg-slate-900/80 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+        সকল আবেদন ({{ total_apps_count }})
+      </a>
+      <a href="?status=PENDING"
+         class="rounded-xl px-4 py-2 font-bold transition {% if status_filter == 'PENDING' %}bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-md shadow-amber-500/30 border border-amber-400/40{% else %}bg-slate-900/80 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+        অপেক্ষমান ({{ pending_apps_count }})
+      </a>
+      <a href="?status=APPROVED"
+         class="rounded-xl px-4 py-2 font-bold transition {% if status_filter == 'APPROVED' %}bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/30 border border-emerald-400/40{% else %}bg-slate-900/80 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+        অনুমোদিত ও স্বাক্ষরিত ({{ approved_apps_count }})
+      </a>
+      <a href="?status=REJECTED"
+         class="rounded-xl px-4 py-2 font-bold transition {% if status_filter == 'REJECTED' %}bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-500/30 border border-rose-400/40{% else %}bg-slate-900/80 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+        বাতিল
+      </a>
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" class="flex items-center gap-2">
+      {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+      <div class="relative">
+        <svg class="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Tracking ID বা শিক্ষার্থীর নাম..."
+               class="rounded-xl border border-slate-700 bg-slate-900/90 py-2 pl-9 pr-3 text-[12.5px] text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-52 sm:w-64">
+      </div>
+      <button type="submit" class="rounded-xl bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white px-3.5 py-2 text-[12px] font-bold shadow-md transition">
+        সার্চ
+      </button>
+    </form>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="bg-[#081022] text-[11px] uppercase tracking-wider text-slate-400 border-b border-blue-900/60 font-bold">
+        <tr>
+          <th class="py-3.5 px-5">Tracking ID &amp; Date</th>
+          <th class="py-3.5 px-5">শিক্ষার্থীর বিবরণ</th>
+          <th class="py-3.5 px-5">সনদপত্রের প্রকার</th>
+          <th class="py-3.5 px-5">বিতরণ গতি</th>
+          <th class="py-3.5 px-5">চেয়ারম্যান ক্লিয়ারেন্স</th>
+          <th class="py-3.5 px-5 text-right">পদক্ষেপ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blue-950/70">
+        {% for a in applications %}
+        <tr class="hover:bg-blue-950/40 transition">
+          <td class="py-4 px-5">
+            <span class="font-mono font-bold text-sky-400 block text-[13.5px]">{{ a.tracking_no }}</span>
+            <span class="text-[11px] text-slate-400">{{ a.applied_at|date:"d M Y, h:i A" }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-bold text-white block text-[13.5px]">{{ a.name_bn }}</span>
+            <span class="text-[11.5px] font-mono text-slate-300 uppercase font-semibold">{{ a.name_en }}</span>
+            <span class="text-[11px] text-slate-400 block">ID: <strong class="text-slate-200">{{ a.student_reg_id }}</strong> &bull; সেশন: {{ a.session }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-semibold text-slate-200 block">{{ a.get_certificate_type_display }}</span>
+            <span class="text-[11px] text-slate-400 font-serif">{{ a.get_reason_type_display|truncatechars:38 }}</span>
+            {% if a.bank_receipt %}
+            <a href="{{ a.bank_receipt.url }}" target="_blank" class="text-[11px] text-sky-400 hover:underline flex items-center gap-1 mt-1 font-semibold">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              ব্যাংক রশিদ দেখুন
+            </a>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5">
+            {% if a.delivery_type == 'URGENT' %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 text-[11px] font-extrabold">
+              জরুরি (৩ দিন)
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-0.5 text-[11px] font-semibold">
+              সাধারণ (১০ দিন)
+            </span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5">
+            {% if a.dept_clearance_status == 'APPROVED' %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1 text-[11px] font-bold">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              অনুমোদিত ও স্বাক্ষরিত
+            </span>
+            {% if a.dept_cleared_at %}
+            <span class="block text-[10.5px] text-slate-400 mt-0.5">{{ a.dept_cleared_at|date:"d M, h:i A" }}</span>
+            {% endif %}
+            {% elif a.dept_clearance_status == 'REJECTED' %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 px-3 py-1 text-[11px] font-bold">
+              আপত্তি / বাতিল
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 text-[11px] font-bold animate-pulse">
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              স্বাক্ষর ও সুপারিশ অপেক্ষমান
+            </span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5 text-right">
+            <div class="flex items-center justify-end gap-2">
+              <button type="button"
+                      onclick="openApprovalModal('{{ a.id }}', '{{ a.tracking_no }}', '{{ a.name_bn|escapejs }}', '{{ a.name_en|escapejs }}', '{{ a.student_reg_id }}', '{{ a.get_certificate_type_display|escapejs }}')"
+                      class="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-1.5 text-[12px] font-bold text-white shadow-md shadow-blue-500/30 transition active:scale-95">
+                {% if a.dept_clearance_status == 'APPROVED' %}স্বাক্ষর আপডেট{% else %}যাচাই ও স্বাক্ষর অনুমোদন{% endif %}
+              </button>
+              <a href="{% url 'chairmanpanel:application_detail' a.pk %}"
+                 class="rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 px-3 py-1.5 text-[12px] font-semibold transition"
+                 title="সম্পূর্ণ বিবরণ">
+                বিবরণ
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="p-12 text-center text-slate-400">
+            কোনো সনদপত্র আবেদন পাওয়া যায়নি।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Review & Sign Approval Modal (Glassmorphic Dark Theme) -->
+<div id="approvalModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/80 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center">
+  <div class="relative w-full max-w-xl rounded-3xl bg-[#0d1838] p-7 shadow-2xl border border-blue-500/40 text-slate-200">
+    <div class="flex items-start justify-between border-b border-blue-900/60 pb-4">
+      <div>
+        <span class="inline-flex items-center gap-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 px-3 py-0.5 text-[11px] font-bold">
+          চেয়ারম্যান অনুমোদন ও ডিজিটাল স্বাক্ষর
+        </span>
+        <h3 id="modalStudentName" class="font-display text-[17px] font-bold text-white mt-1.5"></h3>
+        <p id="modalAppSub" class="text-[12px] font-mono text-blue-300/80"></p>
+      </div>
+      <button type="button" onclick="closeApprovalModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="mt-5 space-y-4 text-[13px]">
+      {% csrf_token %}
+      <input type="hidden" id="modalAppId" name="app_id">
+
+      <!-- Recommendation text -->
+      <div>
+        <label class="block text-[12px] font-bold text-blue-300 mb-1.5">
+          ১. বিভাগীয় সুপারিশ টেক্সট (Recommendation Statement) *
+        </label>
+        <textarea name="dept_recommendation_text" rows="2" class="w-full rounded-2xl border border-slate-700 bg-slate-900/90 p-3 text-[12.5px] leading-relaxed text-slate-200 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 font-serif">আবেদনকারীর বিভাগ/ডিপার্টমেন্টে কোন দেনা-পাওনা বা অন্যান্য কোন সমস্যা নেই এবং প্রদত্ত তথ্যাবলী সঠিক। বিধায় আবেদনকারীকে তার আবেদনের প্রেক্ষিতে সনদপত্র প্রদান করার জন্য সুপারিশ করা হলো।</textarea>
+      </div>
+
+      <!-- Department Remarks -->
+      <div>
+        <label class="block text-[12px] font-bold text-blue-300 mb-1.5">
+          ২. চেয়ারম্যানের অফিসিয়াল মন্তব্য / ভেরিফিকেশন নোট (Official Remarks):
+        </label>
+        <input type="text" name="dept_remarks" placeholder="যেমন: সকল সেমিস্টার ক্লিয়ারেন্স ও ফি যাচাই করা হয়েছে।"
+               class="w-full rounded-2xl border border-slate-700 bg-slate-900/90 p-3 text-[12.5px] text-slate-200 outline-none focus:border-blue-500">
+      </div>
+
+      <!-- Signature Selection & Attachment -->
+      <div class="rounded-2xl border border-blue-900/60 bg-blue-950/40 p-4">
+        <label class="block text-[12px] font-bold text-blue-300 mb-2.5">
+          ৩. চেয়ারম্যানের ডিজিটাল স্বাক্ষর ও সিল নির্বাচন (Official Signature &amp; Seal) *
+        </label>
+
+        {% if teacher.signature %}
+        <div class="flex items-center gap-3 mb-3 p-3 bg-slate-900/90 rounded-xl border border-blue-500/30">
+          <input type="radio" id="sigOptionSaved" name="sig_option" value="saved" checked class="h-4 w-4 text-blue-600">
+          <label for="sigOptionSaved" class="flex items-center gap-3 cursor-pointer">
+            <div class="bg-white rounded-lg p-1">
+              <img src="{{ teacher.signature.url }}" alt="Signature" class="h-8 max-w-[130px] object-contain">
+            </div>
+            <span class="text-[12.5px] font-bold text-slate-200">চেয়ারম্যান প্রোফাইলের ডিফল্ট স্বাক্ষর ব্যবহার করুন</span>
+          </label>
+        </div>
+        {% endif %}
+
+        <div class="flex items-start gap-3 p-3 bg-slate-900/90 rounded-xl border border-slate-700">
+          <input type="radio" id="sigOptionNew" name="sig_option" value="new" {% if not teacher.signature %}checked{% endif %} class="h-4 w-4 text-blue-600 mt-1">
+          <div class="flex-1">
+            <label for="sigOptionNew" class="text-[12.5px] font-bold text-slate-200 block cursor-pointer">
+              নতুন স্বাক্ষর ছবি আপলোড করুন:
+            </label>
+            <input type="file" name="chairman_signature" accept=".png,.jpg,.jpeg" class="mt-2 text-[11.5px] text-slate-300 file:mr-2 file:rounded-xl file:border-0 file:bg-blue-600 file:px-3 file:py-1 file:text-[11.5px] file:font-bold file:text-white">
+          </div>
+        </div>
+
+        <p class="mt-2.5 text-[11px] text-blue-300/80 font-serif">
+          * অনুমোদন সম্পন্ন হলে সনদপত্রের অফিশিয়াল ১নং বক্সে চেয়ারম্যান মহোদয়ের স্বাক্ষর ও সিল স্বয়ংক্রিয়ভাবে অঙ্কিত হবে।
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-4 border-t border-blue-900/60">
+        <!-- Reject Button -->
+        <button type="submit" name="action" value="reject" onclick="return confirm('আপনি কি নিশ্চিত যে আবেদনটিতে আপত্তি জানিয়ে বাতিল করতে চান?');"
+                class="rounded-xl border border-rose-500/40 bg-rose-500/20 px-4 py-2 text-[12.5px] font-bold text-rose-300 hover:bg-rose-500/30 transition">
+          আপত্তি / বাতিল করুন
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeApprovalModal()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-[12.5px] font-semibold text-slate-300 hover:bg-slate-700">
+            বন্ধ করুন
+          </button>
+          <button type="submit" name="action" value="approve"
+                  class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-[13px] font-extrabold text-slate-950 shadow-lg shadow-emerald-500/30 hover:from-emerald-400 hover:to-teal-400 transition active:scale-95 flex items-center gap-1.5">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>ডিজিটাল স্বাক্ষর ও অনুমোদন করুন</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openApprovalModal(id, tracking, nameBn, nameEn, regId, certType) {
+  document.getElementById('modalAppId').value = id;
+  document.getElementById('modalStudentName').textContent = nameBn + ' (' + nameEn + ')';
+  document.getElementById('modalAppSub').textContent = 'Tracking ID: ' + tracking + ' • ID: ' + regId + ' • ' + certType;
+  document.getElementById('approvalModal').classList.remove('hidden');
+}
+function closeApprovalModal() {
+  document.getElementById('approvalModal').classList.add('hidden');
+}
+</script>
+
+{% endblock %}

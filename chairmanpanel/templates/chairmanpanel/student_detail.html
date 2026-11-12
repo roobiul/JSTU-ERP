@@ -1,0 +1,408 @@
+{% extends "chairmanpanel/base.html" %}
+{% block title %}Student {{ student.student_id }} &middot; Academic Dossier &amp; Results{% endblock %}
+{% block content %}
+
+<!-- Top Controls Bar -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex items-center gap-3">
+    <a href="{% url 'chairmanpanel:students' %}"
+       class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-700/80 px-4 py-2 text-[13px] font-bold text-blue-400 hover:text-white hover:bg-slate-800 transition">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m15 18-6-6 6-6"/></svg>
+      <span>শিক্ষার্থী তালিকায় ফিরে যান</span>
+    </a>
+    <span class="text-slate-600">&bull;</span>
+    <span class="text-[13px] text-slate-400">Student Academic Dossier &amp; Semester-Wise Grade Sheets</span>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button type="button" onclick="window.print()"
+            class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-4 py-2.5 text-[13px] font-extrabold text-white shadow-lg shadow-blue-600/30 transition active:scale-95">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span>প্রিন্ট একাডেমিক বিবরণী</span>
+    </button>
+  </div>
+</div>
+
+<!-- Student Header Card (Executive Profile Banner) -->
+<div class="mb-8 rounded-3xl border border-blue-500/30 bg-gradient-to-r from-[#0b1c3d] via-[#102a5c] to-[#0c1836] p-6 sm:p-8 shadow-2xl relative overflow-hidden backdrop-blur-md">
+  <div class="flex flex-wrap items-center justify-between gap-6 relative z-10">
+    <div class="flex items-center gap-5">
+      <!-- Photo / Avatar -->
+      <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 border-2 border-blue-400/40 grid place-items-center text-white text-3xl font-extrabold overflow-hidden shadow-2xl shrink-0">
+        {% if student.user.avatar_url %}
+        <img src="{{ student.user.avatar_url }}" alt="{{ student.user.display_name }}" class="h-full w-full object-cover">
+        {% elif student.photo_url %}
+        <img src="{{ student.photo_url }}" alt="{{ student.user.display_name }}" class="h-full w-full object-cover">
+        {% else %}
+        {{ student.user.initials }}
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 px-3 py-0.5 text-[11px] font-bold">
+            {{ student.program.name }}
+          </span>
+          <span class="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-0.5 text-[11px] font-bold">
+            {{ student.get_status_display }}
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white font-display">
+          {{ student.name_bn|default:student.user.display_name }}
+        </h1>
+        <p class="text-[14.5px] font-mono text-sky-300 font-bold uppercase mt-0.5">
+          {{ student.user.display_name }}
+        </p>
+        <div class="mt-2 flex flex-wrap items-center gap-3 text-[12px] text-slate-300">
+          <span>আইডি: <strong class="text-white font-mono">{{ student.student_id }}</strong></span>
+          <span>&bull;</span>
+          <span>রেজি. নম্বর: <strong class="text-white font-mono">{{ student.registration_no }}</strong></span>
+          <span>&bull;</span>
+          <span>সেশন: <strong class="text-white font-mono">{{ student.session }}</strong></span>
+          <span>&bull;</span>
+          <span>বর্তমান অবস্থান: <strong class="text-white font-mono">{{ student.level }} বর্ষ / {{ student.semester }} সেমিস্টার ({{ student.level }}/{{ student.semester }})</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Academic Metric Tiles -->
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- CGPA -->
+      <div class="rounded-2xl border border-emerald-500/40 bg-emerald-950/40 p-4 text-center min-w-[130px] shadow-lg">
+        <span class="text-[11px] font-extrabold uppercase text-emerald-300 block">বর্তমান CGPA</span>
+        <span class="text-3xl font-extrabold text-emerald-300 font-mono tracking-tight block mt-1">
+          {{ final_cgpa|floatformat:2 }}
+        </span>
+        <span class="text-[10.5px] text-emerald-400 font-semibold block mt-0.5">স্কেল ৪.০০</span>
+      </div>
+
+      <!-- Total Credits -->
+      <div class="rounded-2xl border border-blue-500/40 bg-blue-950/40 p-4 text-center min-w-[130px] shadow-lg">
+        <span class="text-[11px] font-extrabold uppercase text-sky-300 block">অর্জিত ক্রেডিট</span>
+        <span class="text-3xl font-extrabold text-sky-300 font-mono tracking-tight block mt-1">
+          {{ total_earned_credits|floatformat:1 }}
+        </span>
+        <span class="text-[10.5px] text-sky-400 font-semibold block mt-0.5">মোট নিবন্ধিত: {{ total_registered_credits|floatformat:1 }}</span>
+      </div>
+
+      <!-- Completed Semesters -->
+      <div class="rounded-2xl border border-purple-500/40 bg-purple-950/40 p-4 text-center min-w-[130px] shadow-lg">
+        <span class="text-[11px] font-extrabold uppercase text-purple-300 block">সম্পন্ন সেমিস্টার</span>
+        <span class="text-3xl font-extrabold text-purple-300 font-mono tracking-tight block mt-1">
+          {{ completed_semesters_count }}
+        </span>
+        <span class="text-[10.5px] text-purple-400 font-semibold block mt-0.5">সেমিস্টার চূড়ান্ত ফল</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 1. SEMESTER-WISE RESULTS & GRADE SHEETS SECTION                           -->
+<!-- ========================================================================= -->
+<section class="mb-10">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white font-display flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm shadow-md">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+        <span>সেমিস্টারভিত্তিক ফলাফল ও গ্রেড বিবরণী (Semester-Wise Academic Results)</span>
+      </h2>
+      <p class="text-[13px] text-slate-300 mt-0.5">প্রতিটি সেমিস্টারে গৃহীত কোর্সসমূহ, মোট প্রাপ্ত নম্বর, লেটার গ্রেড এবং সেমিস্টার টার্ম জিপিএ (SGPA)।</p>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    {% for sem in semesters %}
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 shadow-2xl overflow-hidden backdrop-blur-md">
+      <!-- Semester Header Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 p-5 bg-gradient-to-r from-[#0d1a3a] to-[#0a142c] border-b border-blue-900/60">
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-extrabold text-sm shadow-md">
+            {{ sem.year }}/{{ sem.semester }}
+          </span>
+          <div>
+            <h3 class="text-[16px] font-extrabold text-white font-display">{{ sem.title_bn }}</h3>
+            <p class="text-[12px] font-mono text-blue-300/80">{{ sem.title_en }} &bull; মোট কোর্স: {{ sem.courses|length }} টি</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          {% if sem.is_completed %}
+          <div class="rounded-2xl bg-emerald-500/20 border border-emerald-500/40 px-3.5 py-1 text-center">
+            <span class="text-[10px] font-bold uppercase text-emerald-300 block">Semester GPA</span>
+            <span class="text-[17px] font-extrabold text-emerald-300 font-mono leading-none block mt-0.5">{{ sem.gpa|floatformat:2 }}</span>
+          </div>
+
+          <div class="rounded-2xl bg-blue-500/20 border border-blue-500/40 px-3.5 py-1 text-center">
+            <span class="text-[10px] font-bold uppercase text-sky-300 block">Earned Credits</span>
+            <span class="text-[17px] font-extrabold text-sky-300 font-mono leading-none block mt-0.5">{{ sem.earned_credits|floatformat:1 }}</span>
+          </div>
+
+          <div class="rounded-2xl bg-purple-500/20 border border-purple-500/40 px-3.5 py-1 text-center">
+            <span class="text-[10px] font-bold uppercase text-purple-300 block">Running CGPA</span>
+            <span class="text-[17px] font-extrabold text-purple-300 font-mono leading-none block mt-0.5">{{ sem.running_cgpa|floatformat:2 }}</span>
+          </div>
+          {% else %}
+          <span class="rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 text-[11.5px] font-bold animate-pulse">
+            বর্তমান সেমিস্টার / ইন-প্রগ্রেস
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Semester Courses Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-[13px]">
+          <thead class="bg-[#081022] text-[11px] uppercase tracking-wider text-slate-400 border-b border-blue-900/60 font-bold">
+            <tr>
+              <th class="py-3 px-5">Course Code</th>
+              <th class="py-3 px-5">Course Title</th>
+              <th class="py-3 px-5">Type &amp; Credit</th>
+              <th class="py-3 px-5">Attendance (10)</th>
+              <th class="py-3 px-5">Class Test (20)</th>
+              <th class="py-3 px-5">Semester Final (70)</th>
+              <th class="py-3 px-5">Total Marks (100)</th>
+              <th class="py-3 px-5">Letter Grade</th>
+              <th class="py-3 px-5 text-right">Grade Point</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-blue-950/70">
+            {% for c in sem.courses %}
+            <tr class="hover:bg-blue-950/40 transition">
+              <td class="py-3.5 px-5 font-mono font-extrabold text-sky-400">
+                {{ c.code }}
+              </td>
+              <td class="py-3.5 px-5">
+                <span class="font-bold text-white block text-[13.5px]">{{ c.title }}</span>
+                <span class="text-[11px] text-slate-400 font-serif">শিক্ষক: {{ c.teacher }}</span>
+              </td>
+              <td class="py-3.5 px-5">
+                <span class="font-semibold text-slate-200 block">{{ c.credit }} Credit</span>
+                <span class="text-[11px] text-slate-400">{{ c.type }}</span>
+              </td>
+              <td class="py-3.5 px-5 font-mono text-slate-300">
+                {{ c.attendance_marks }}
+              </td>
+              <td class="py-3.5 px-5 font-mono text-slate-300">
+                {{ c.ct_marks }}
+              </td>
+              <td class="py-3.5 px-5 font-mono text-slate-300">
+                {{ c.final_marks }}
+              </td>
+              <td class="py-3.5 px-5 font-mono font-extrabold text-white">
+                {{ c.total }}
+              </td>
+              <td class="py-3.5 px-5">
+                {% if c.grade == 'A+' %}
+                <span class="rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 text-[11px] font-extrabold">A+</span>
+                {% elif c.grade == 'A' %}
+                <span class="rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 text-[11px] font-extrabold">A</span>
+                {% elif c.grade == 'A-' %}
+                <span class="rounded-lg bg-teal-500/20 text-teal-300 border border-teal-500/40 px-2 py-0.5 text-[11px] font-extrabold">A-</span>
+                {% elif c.grade == 'B+' or c.grade == 'B' %}
+                <span class="rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2 py-0.5 text-[11px] font-extrabold">{{ c.grade }}</span>
+                {% elif c.grade == 'In Progress' %}
+                <span class="rounded-lg bg-slate-800 text-slate-400 px-2 py-0.5 text-[11px] font-semibold">In Progress</span>
+                {% else %}
+                <span class="rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 text-[11px] font-bold">{{ c.grade }}</span>
+                {% endif %}
+              </td>
+              <td class="py-3.5 px-5 text-right font-mono font-extrabold text-emerald-300 text-[13.5px]">
+                {% if c.gpa is not None %}{{ c.gpa|floatformat:2 }}{% else %}-{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="9" class="p-8 text-center text-slate-400">
+                এই সেমিস্টারে কোনো কোর্স রেকর্ড পাওয়া যায়নি।
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- 2. STUDENT ALL INFORMATION & ACADEMIC DOSSIER                             -->
+<!-- ========================================================================= -->
+<section class="mb-10">
+  <div class="mb-5">
+    <h2 class="text-xl sm:text-2xl font-extrabold text-white font-display flex items-center gap-2.5">
+      <span class="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-sm shadow-md">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </span>
+      <span>শিক্ষার্থীর পূর্ণাঙ্গ জীবনবৃত্তান্ত ও যাবতীয় তথ্য (Complete Student Profile &amp; Dossier)</span>
+    </h2>
+    <p class="text-[13px] text-slate-300 mt-0.5">ব্যক্তিগত তথ্য, পিতা-মাতা, স্থানীয় অভিভাবক, ক্যাম্পাস সেবা ও যোগাযোগ বিবরণী।</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- Card 1: Personal Particulars -->
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-xl backdrop-blur-md">
+      <h3 class="text-[14.5px] font-extrabold text-sky-400 border-b border-blue-900/60 pb-3 flex items-center gap-2 font-display">
+        <svg class="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+        <span>১. ব্যক্তিগত তথ্যাবলী (Personal Info)</span>
+      </h3>
+      <div class="mt-4 space-y-2.5 text-[12.5px]">
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">নাম (বাংলা):</span>
+          <span class="font-bold text-white text-[14px]">{{ student.name_bn }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">Name (English):</span>
+          <span class="font-mono font-bold text-sky-300 uppercase">{{ student.user.display_name }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">জন্ম তারিখ (Date of Birth):</span>
+          <span class="font-mono text-slate-200">{{ student.date_of_birth|date:"d M Y"|default:"Not specified" }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">রক্তের গ্রুপ (Blood Group):</span>
+          <span class="inline-block rounded bg-rose-500/20 text-rose-300 px-2 py-0.5 font-bold font-mono">{{ student.blood_group|default:"N/A" }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">ধর্ম ও লিঙ্গ:</span>
+          <span class="text-slate-200">{{ student.get_religion_display|default:"Islam" }} &bull; {{ student.gender|default:"Male" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Contact & Address -->
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-xl backdrop-blur-md">
+      <h3 class="text-[14.5px] font-extrabold text-emerald-400 border-b border-blue-900/60 pb-3 flex items-center gap-2 font-display">
+        <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>২. যোগাযোগ ও ঠিকানা (Contact &amp; Address)</span>
+      </h3>
+      <div class="mt-4 space-y-2.5 text-[12.5px]">
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">ব্যক্তিগত মোবাইল:</span>
+          <span class="font-mono font-bold text-emerald-400">{{ student.contact_no }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">ব্যক্তিগত ইমেইল:</span>
+          <span class="font-mono text-slate-200">{{ student.user.email }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">বিশ্ববিদ্যালয় ইমেইল:</span>
+          <span class="font-mono text-sky-300">{{ student.university_email|default:student.user.email }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">বর্তমান ঠিকানা:</span>
+          <span class="text-slate-200">{{ student.present_address|default:"Jamalpur, Bangladesh" }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">স্থায়ী ঠিকানা:</span>
+          <span class="text-slate-200">{{ student.permanent_address|default:"Bangladesh" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Parents & Guardian -->
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-xl backdrop-blur-md">
+      <h3 class="text-[14.5px] font-extrabold text-purple-400 border-b border-blue-900/60 pb-3 flex items-center gap-2 font-display">
+        <svg class="h-4 w-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>৩. পিতা-মাতা ও অভিভাবক (Guardian Dossier)</span>
+      </h3>
+      <div class="mt-4 space-y-2.5 text-[12.5px]">
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">পিতার নাম:</span>
+          <span class="font-bold text-white">{{ student.father_name_bn|default:student.father_name }}</span>
+          <span class="text-[11px] text-slate-400 block font-mono">({{ student.father_name }})</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">মাতার নাম:</span>
+          <span class="font-bold text-white">{{ student.mother_name_bn|default:student.mother_name }}</span>
+          <span class="text-[11px] text-slate-400 block font-mono">({{ student.mother_name }})</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">স্থানীয় অভিভাবক:</span>
+          <span class="text-slate-200 font-semibold">{{ student.guardian_name|default:student.father_name }} ({{ student.guardian_relation|default:"Father" }})</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">অভিভাবকের মোবাইল:</span>
+          <span class="font-mono text-purple-300 font-bold">{{ student.guardian_contact|default:student.contact_no }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Residential & Campus Services -->
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-xl backdrop-blur-md">
+      <h3 class="text-[14.5px] font-extrabold text-amber-400 border-b border-blue-900/60 pb-3 flex items-center gap-2 font-display">
+        <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-7h6v7"/></svg>
+        <span>৪. আবাসিক হল ও নেটওয়ার্ক (Campus Services)</span>
+      </h3>
+      <div class="mt-4 space-y-2.5 text-[12.5px]">
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">আবাসিক হল:</span>
+          <span class="text-slate-200 font-semibold">বঙ্গবন্ধু শেখ মুজিবুর রহমান হল</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">ক্যাম্পাস নেটওয়ার্ক ইউজারনেম:</span>
+          <span class="font-mono text-amber-300 font-bold">{{ student.internet_username|default:student.student_id }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">ইন্টারনেট কোটা:</span>
+          <span class="text-slate-200 font-mono">{{ student.data_quota_gb }} GB / Month</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Bank & Scholarship -->
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-xl backdrop-blur-md">
+      <h3 class="text-[14.5px] font-extrabold text-cyan-400 border-b border-blue-900/60 pb-3 flex items-center gap-2 font-display">
+        <svg class="h-4 w-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>৫. ব্যাংক ও উপবৃত্তি তথ্য (Bank Details)</span>
+      </h3>
+      <div class="mt-4 space-y-2.5 text-[12.5px]">
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">ব্যাংকের নাম:</span>
+          <span class="text-slate-200 font-semibold">{{ student.bank_name|default:"Sonali Bank PLC" }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">শাখা:</span>
+          <span class="text-slate-200">{{ student.bank_branch|default:"JSTU Campus Branch" }}</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-[11px] font-bold uppercase">হিসাব নম্বর (Account No):</span>
+          <span class="font-mono text-cyan-300 font-bold">{{ student.bank_account_no|default:"0123456789012" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: Certificate Applications History -->
+    <div class="rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-xl backdrop-blur-md">
+      <h3 class="text-[14.5px] font-extrabold text-rose-400 border-b border-blue-900/60 pb-3 flex items-center gap-2 font-display">
+        <svg class="h-4 w-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        <span>৬. সনদপত্র আবেদন ট্র্যাকিং (Cert Applications)</span>
+      </h3>
+      <div class="mt-4 space-y-3 text-[12.5px]">
+        {% for app in cert_apps %}
+        <div class="rounded-2xl border border-blue-500/30 bg-blue-950/40 p-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-sky-400">{{ app.tracking_no }}</span>
+            <span class="text-[10.5px] font-bold {% if app.dept_clearance_status == 'APPROVED' %}text-emerald-400{% else %}text-amber-400{% endif %}">
+              {{ app.get_dept_clearance_status_display }}
+            </span>
+          </div>
+          <p class="text-[11.5px] text-slate-300 mt-1 font-serif">{{ app.get_certificate_type_display }}</p>
+          <a href="{% url 'chairmanpanel:application_detail' app.pk %}" class="mt-2 inline-block text-[11px] font-bold text-blue-400 hover:underline">
+            চেয়ারম্যান ক্লিয়ারেন্স ফাইল দেখুন &rarr;
+          </a>
+        </div>
+        {% empty %}
+        <p class="text-slate-400 text-center py-4">বর্তমানে কোনো সনদপত্র আবেদন নেই।</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
