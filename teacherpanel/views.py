@@ -12,10 +12,10 @@ from django.utils.dateparse import parse_datetime
 from academics.models import (ClassRoutine, CourseOffer, Enrollment, ExamRoutine,
                               Marks, Teacher)
 from accounts.models import AuditLog, Role
-from portal.models import (CourseFeedback, Event, ExamRemuneration,
-                           HouseAllotment, LeaveApplication, Notice,
-                           PostgraduateApplication, Publication, RequestStatus,
-                           ResearchPost, VehicleRequisition)
+from portal.models import (CertificateApplication, CourseFeedback, Event,
+                           ExamRemuneration, HouseAllotment, LeaveApplication,
+                           Notice, PostgraduateApplication, Publication,
+                           RequestStatus, ResearchPost, VehicleRequisition)
 
 
 def teacher_required(view):
@@ -57,7 +57,11 @@ def shell(teacher, active, **extra):
         + PostgraduateApplication.objects.filter(supervisor=teacher,
                                                  status=RequestStatus.PENDING).count()
     )
-    ctx = {"teacher": teacher, "active": active, "pending_total": pending}
+    ctx = {
+        "teacher": teacher,
+        "active": active,
+        "pending_total": pending,
+    }
     ctx.update(extra)
     return ctx
 
