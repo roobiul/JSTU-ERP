@@ -1,50 +1,49 @@
 {% extends "studentpanel/base.html" %}
 {% block title %}Form fill-up{% endblock %}
 {% block content %}
-<div class="mb-6"><h1 class="page-title">Examination form fill-up</h1>
-  <p class="page-sub">Apply for the semester final, track approval, and settle the invoice.</p></div>
+<div class="mb-6"><h1 class="page-title text-white">Examination form fill-up</h1>
+  <p class="page-sub text-slate-400">Apply for the semester final, track approval, and settle the invoice.</p></div>
 
 <div class="grid gap-5 lg:grid-cols-3">
   <div class="space-y-5 lg:col-span-2">
     <section class="card overflow-hidden">
       <div class="card-head">
-        <h2 class="card-title">Open form fill-up windows</h2>
+        <h2 class="card-title text-white">Open form fill-up windows</h2>
         <span class="text-[12px] text-slate-400">Year {{ student.level }} &middot; Semester {{ student.semester }}</span>
       </div>
-      <div class="divide-y divide-slate-50">
+      <div class="divide-y divide-slate-800">
         {% for d in deadlines %}
         <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div>
-            <p class="font-display text-[14px] font-bold text-slate-800">{{ d.exam_title }}</p>
-            <p class="mt-0.5 text-[12.5px] text-slate-500">
+            <p class="font-display text-[15px] font-bold text-white">{{ d.exam_title }}</p>
+            <p class="mt-0.5 text-[12.5px] text-slate-400">
               {{ d.get_level_display }} &middot; {{ d.year_label }} &middot; Semester {{ d.semester }} &middot;
               {{ d.start_date|date:"d M" }} &ndash; {{ d.end_date|date:"d M Y" }}
               {% if d.late_end_date %}&middot; late until {{ d.late_end_date|date:"d M" }}{% endif %}</p>
-            <p class="mt-1 text-[12.5px] font-semibold text-brand-700">Fee BDT {{ d.fee_amount }}{% if d.late_fee_amount %} (+{{ d.late_fee_amount }} late){% endif %}</p>
+            <p class="mt-1 text-[12.5px] font-semibold text-emerald-400">Fee BDT {{ d.fee_amount }}{% if d.late_fee_amount %} (+{{ d.late_fee_amount }} late){% endif %}</p>
             {% if d.notice %}
-            <p class="mt-2 max-w-prose whitespace-pre-line rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] leading-relaxed text-slate-600">{{ d.notice }}</p>
+            <p class="mt-2 max-w-prose whitespace-pre-line rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-[12.5px] leading-relaxed text-slate-300">{{ d.notice }}</p>
             {% endif %}
             {% if not d.is_applicable %}
-            <p class="mt-2 flex max-w-prose items-start gap-1.5 rounded-xl bg-rose-50 px-3 py-2 text-[12px] font-medium leading-relaxed text-rose-700">
-              <svg class="mt-px h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+            <p class="mt-2 flex max-w-prose items-start gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-[12px] font-medium leading-relaxed text-rose-300">
+              <svg class="mt-px h-3.5 w-3.5 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
               <span>{{ d.closed_notice }}</span></p>
             {% endif %}
             {% if d.notice_file %}
             <a href="{{ d.notice_file.url }}" target="_blank" rel="noopener noreferrer"
-               class="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-brand-700 hover:underline">
+               class="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-400 hover:underline">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
               {% if d.notice_is_image %}View notice image{% else %}Download notice (PDF){% endif %}</a>
             {% endif %}
           </div>
           <div class="flex items-center gap-3">
-            <span class="chip {% if d.window_state == 'Open' %}bg-emerald-100 text-emerald-700{% elif d.window_state == 'Late window' %}bg-amber-100 text-amber-700{% elif d.window_state == 'Upcoming' %}bg-sky-100 text-sky-700{% else %}bg-rose-100 text-rose-700{% endif %}">{{ d.window_state }}</span>
+            <span class="chip {% if d.window_state == 'Open' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% elif d.window_state == 'Late window' %}bg-amber-500/20 text-amber-300 border border-amber-500/30{% elif d.window_state == 'Upcoming' %}bg-sky-500/20 text-sky-300 border border-sky-500/30{% else %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% endif %} font-bold">{{ d.window_state }}</span>
             {% if d.is_applicable %}
             <a href="{% url 'studentpanel:form_fillup_action' d.pk %}"
                class="btn px-4 py-2 text-[12.5px]">Apply now</a>
             {% else %}
-            {# Still a link: clicking it returns the reason, not a dead form. #}
             <a href="{% url 'studentpanel:form_fillup_action' d.pk %}"
-               class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 font-display text-[12.5px] font-bold text-slate-400"
+               class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 font-display text-[12.5px] font-bold text-slate-500"
                title="{{ d.closed_notice }}">Apply now</a>
             {% endif %}
           </div>
@@ -54,26 +53,95 @@
     </section>
 
     <section class="card overflow-hidden">
-      <div class="card-head"><h2 class="card-title">My applications</h2></div>
+      <div class="card-head"><h2 class="card-title text-white">My applications</h2></div>
       <div class="overflow-x-auto">
         <table class="tbl">
-          <thead><tr><th>Invoice</th><th>Examination</th><th>Amount</th><th>Payment</th><th>Approval</th><th></th></tr></thead>
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Examination</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Approval workflow</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
           <tbody>
             {% for f in fillups %}
             <tr>
-              <td class="font-mono font-semibold text-slate-800">{{ f.invoice_no }}</td>
-              <td>{{ f.deadline.exam_title }}{% if f.is_late %}<span class="ml-1 chip bg-amber-100 text-amber-700">Late</span>{% endif %}</td>
-              <td>BDT {{ f.amount }}</td>
-              <td><span class="chip {% if f.payment_status == 'PAID' %}bg-emerald-100 text-emerald-700{% else %}bg-rose-100 text-rose-700{% endif %}">{{ f.get_payment_status_display }}</span></td>
-              <td><span class="chip bg-{{ f.state_tone }}-100 text-{{ f.state_tone }}-700">{{ f.get_approval_status_display }}</span></td>
-              <td class="text-right">
-                {% if f.approval_status == 'PENDING' %}
-                <form method="post">{% csrf_token %}
-                  <input type="hidden" name="deadline" value="{{ f.deadline.pk }}">
-                  <input type="hidden" name="action" value="cancel">
-                  <button class="text-[12.5px] font-semibold text-rose-600 hover:underline">Withdraw</button>
-                </form>
-                {% else %}<a href="{% url 'studentpanel:invoices' %}" class="text-[12.5px] font-semibold text-brand-600 hover:underline">Invoice</a>{% endif %}
+              <td class="font-mono font-semibold text-white">{{ f.invoice_no|default:f.display_invoice_no }}</td>
+              <td class="text-slate-200">
+                <span class="font-semibold text-white">{{ f.deadline.exam_title }}</span>
+                {% if f.is_late %}<span class="ml-1 chip bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Late</span>{% endif %}
+                <span class="block text-[11px] text-slate-400">Year {{ f.deadline.level }}, Sem {{ f.deadline.semester }}</span>
+              </td>
+              <td class="font-semibold text-white">BDT {{ f.amount }}</td>
+              <td>
+                <span class="chip {% if f.payment_status == 'PAID' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% else %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% endif %} font-bold">
+                  {{ f.get_payment_status_display }}
+                </span>
+              </td>
+              <td>
+                <div class="space-y-1">
+                  {% if f.payment_status != 'PAID' %}
+                  <span class="chip bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold text-[11.5px]">ফি অপরিশোধিত (Pay Fee First)</span>
+                  {% elif f.approval_status == 'PROVOST' %}
+                  <span class="chip bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold text-[11.5px]">১. হল প্রাধ্যক্ষ ক্লিয়ারেন্সে অপেক্ষমাণ</span>
+                  {% elif f.approval_status == 'CHAIRMAN' %}
+                  <span class="chip bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold text-[11.5px]">২. হল ক্লিয়ার্ড &bull; বিভাগীয় চেয়ারম্যানের অনুমোদন অপেক্ষমাণ</span>
+                  {% elif f.approval_status == 'REGISTRAR' %}
+                  <span class="chip bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold text-[11.5px]">৩. চেয়ারম্যান স্বাক্ষরিত &bull; পরীক্ষা নিয়ন্ত্রক প্রবেশপত্র ইস্যু অপেক্ষমাণ</span>
+                  {% elif f.admit_card %}
+                    {% if f.admit_card.is_revoked %}
+                    <span class="chip bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold text-[11.5px]">প্রবেশপত্র বাতিল (Revoked)</span>
+                    {% elif f.admit_card.is_released %}
+                    <span class="chip bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[11.5px]">৪. প্রবেশপত্র ইস্যু হয়েছে (Admit Card Ready)</span>
+                    {% else %}
+                    <span class="chip bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold text-[11.5px]">চূড়ান্ত অনুমোদিত &bull; প্রবেশপত্র প্রস্তুত</span>
+                    {% endif %}
+                  {% elif f.approval_status == 'HELD' %}
+                  <span class="chip bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold text-[11.5px]">আবেদন স্থগিত (Held)</span>
+                  {% elif f.approval_status == 'REJECTED' %}
+                  <span class="chip bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-[11.5px]">বাতিল (Rejected)</span>
+                  {% else %}
+                  <span class="chip bg-slate-500/20 text-slate-300 border border-slate-500/30 font-semibold text-[11.5px]">{{ f.get_approval_status_display }}</span>
+                  {% endif %}
+
+                  <!-- Visual Signature Indicators -->
+                  <div class="flex items-center gap-2 pt-0.5 text-[11px]">
+                    <span class="inline-flex items-center gap-1 {% if f.provost_status == 'APPROVED' %}text-emerald-400{% else %}text-slate-400{% endif %}">
+                      {% if f.provost_status == 'APPROVED' %}&#10003;{% else %}&#9675;{% endif %} প্রাধ্যক্ষ
+                    </span>
+                    <span class="text-slate-600">&bull;</span>
+                    <span class="inline-flex items-center gap-1 {% if f.chairman_status == 'APPROVED' %}text-emerald-400{% else %}text-slate-400{% endif %}">
+                      {% if f.chairman_status == 'APPROVED' %}&#10003;{% else %}&#9675;{% endif %} চেয়ারম্যান
+                    </span>
+                    <span class="text-slate-600">&bull;</span>
+                    <span class="inline-flex items-center gap-1 {% if f.admit_card and f.admit_card.is_released and not f.admit_card.is_revoked %}text-emerald-400{% else %}text-slate-400{% endif %}">
+                      {% if f.admit_card and f.admit_card.is_released and not f.admit_card.is_revoked %}&#10003;{% else %}&#9675;{% endif %} প্রবেশপত্র
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-2">
+                  <a href="{% url 'studentpanel:form_fillup_action' f.deadline.pk %}" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[12px] font-semibold text-slate-200 hover:bg-slate-700 hover:text-white">ফর্ম দেখুন</a>
+                  {% if f.admit_card and f.admit_card.is_released and not f.admit_card.is_revoked %}
+                  <a href="{% url 'studentpanel:admit_card' %}?card={{ f.admit_card.pk }}" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[12px] font-bold text-emerald-300 hover:bg-emerald-500/25">প্রবেশপত্র &darr;</a>
+                  {% endif %}
+                  {% if f.payment_status != 'PAID' %}
+                  <a href="{% url 'studentpanel:invoices' %}" class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[12px] font-bold text-amber-300 hover:bg-amber-500/25">ফি পরিশোধ</a>
+                  {% else %}
+                  <a href="{% url 'studentpanel:invoices' %}" class="text-[12px] font-semibold text-emerald-400 hover:underline">ইনভয়েস</a>
+                  {% endif %}
+                  {% if f.approval_status == 'PENDING' and f.payment_status != 'PAID' %}
+                  <form method="post" class="inline">{% csrf_token %}
+                    <input type="hidden" name="deadline" value="{{ f.deadline.pk }}">
+                    <input type="hidden" name="action" value="cancel">
+                    <button class="text-[12px] font-semibold text-rose-400 hover:underline ml-1" onclick="return confirm('আপনি কি আবেদনটি প্রত্যাহার করতে চান?');">প্রত্যাহার</button>
+                  </form>
+                  {% endif %}
+                </div>
               </td>
             </tr>
             {% empty %}<tr><td colspan="6" class="empty">You have not applied for any examination yet.</td></tr>{% endfor %}
@@ -86,21 +154,21 @@
   <div class="space-y-5">
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title">Courses on this form</h2>
+        <h2 class="card-title text-white">Courses on this form</h2>
         {% if current_form %}
         <a href="{% url 'studentpanel:form_fillup_action' current_form.deadline.pk %}" class="card-link">Open form</a>
         {% endif %}
       </div>
       {% if current_form %}
-      <p class="border-b border-slate-100 px-5 py-2.5 text-[12px] text-slate-400">
+      <p class="border-b border-slate-800 px-5 py-2.5 text-[12px] text-slate-400">
         {{ current_form.deadline.exam_title }}</p>
       {% endif %}
-      <ul class="divide-y divide-slate-50">
+      <ul class="divide-y divide-slate-800">
         {% for o in form_courses %}
         <li class="flex items-center justify-between gap-3 px-5 py-3">
-          <span><span class="font-mono text-[13px] font-semibold text-slate-800">{{ o.course.course_code }}</span>
+          <span><span class="font-mono text-[13px] font-semibold text-white">{{ o.course.course_code }}</span>
             <span class="block text-[12px] text-slate-400">{{ o.course.title|truncatechars:32 }}</span></span>
-          <span class="text-[12.5px] font-semibold text-slate-600">{{ o.course.credit }} cr</span>
+          <span class="text-[12.5px] font-semibold text-slate-300">{{ o.course.credit }} cr</span>
         </li>
         {% empty %}
         <li class="empty">
@@ -110,21 +178,49 @@
         {% endfor %}
       </ul>
       {% if form_courses %}
-      <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-[12.5px]">
-        <span class="text-slate-500">{{ form_courses|length }} course{{ form_courses|length|pluralize }}</span>
-        <span class="font-semibold text-brand-700">{{ total_credit }} credits</span>
+      <div class="flex items-center justify-between border-t border-slate-800 px-5 py-3 text-[12.5px]">
+        <span class="text-slate-400">{{ form_courses|length }} course{{ form_courses|length|pluralize }}</span>
+        <span class="font-semibold text-emerald-400">{{ total_credit }} credits</span>
       </div>
       {% endif %}
     </section>
 
-    <section class="rounded-2xl border border-sky-200 bg-sky-50/70 p-5">
-      <h3 class="font-display text-[15px] font-bold text-sky-900">How approval works</h3>
-      <ol class="mt-3 space-y-2.5 text-[13px] text-sky-800">
-        <li><span class="font-bold">1.</span> You apply within the window.</li>
-        <li><span class="font-bold">2.</span> You pay the invoice; Accounts verifies it.</li>
-        <li><span class="font-bold">3.</span> The department approves the semester.</li>
-        <li><span class="font-bold">4.</span> The Registrar issues final approval.</li>
-        <li><span class="font-bold">5.</span> Your admit card is released.</li>
+    <section class="rounded-2xl border border-sky-500/30 bg-slate-900/90 p-5 shadow-xl backdrop-blur-md">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></div>
+        <h3 class="font-display text-[15px] font-bold text-sky-300">অনুমোদন ও প্রবেশপত্র প্রক্রিয়া (Workflow)</h3>
+      </div>
+      <ol class="space-y-3 text-[12.5px] leading-relaxed text-slate-300">
+        <li class="flex items-start gap-2.5">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 font-bold text-sky-400 text-[11px]">১</span>
+          <div>
+            <b class="text-white">পরীক্ষা ফরম পূরণ ও বিষয় নির্বাচন:</b> নির্ধারিত উইন্ডোর মধ্যে কোর্স নির্বাচন করে আবেদন সাবমিট করুন।
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 font-bold text-sky-400 text-[11px]">২</span>
+          <div>
+            <b class="text-white">পরীক্ষা ফি পরিশোধ:</b> অনলাইন পেমেন্ট বা ব্যাংকে স্লিপ জমা দিয়ে ফি ক্লিয়ার করুন।
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/20 font-bold text-amber-400 text-[11px]">৩</span>
+          <div>
+            <b class="text-white">হল প্রাধ্যক্ষ ক্লিয়ারেন্স ও স্বাক্ষর:</b> হল প্রাধ্যক্ষ হলের বকেয়া ফি যাচাই করে ডিজিটাল স্বাক্ষর ও সিল প্রদান করবেন এবং বিভাগীয় চেয়ারম্যানের নিকট প্রেরণ করবেন।
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 font-bold text-indigo-400 text-[11px]">৪</span>
+          <div>
+            <b class="text-white">বিভাগীয় চেয়ারম্যান অনুমোদন ও স্বাক্ষর:</b> চেয়ারম্যান প্রাধ্যক্ষের স্বাক্ষর ও শিক্ষার্থীর কোর্সসমূহ যাচাই করে ডিজিটাল স্বাক্ষর ও সুপারিশ সহ পরীক্ষা নিয়ন্ত্রক/অ্যাডমিনে প্রেরণ করবেন।
+          </div>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 font-bold text-emerald-400 text-[11px]">৫</span>
+          <div>
+            <b class="text-white">চূড়ান্ত যাচাই ও প্রবেশপত্র ইস্যু:</b> উভয় স্বাক্ষর উপস্থিত থাকলে অ্যাডমিন/পরীক্ষা নিয়ন্ত্রক ইন্ডিভিজুয়াল বা একসাথে সব প্রবেশপত্র জেনারেট করে শিক্ষার্থী ও চেয়ারম্যানকে প্রেরণ করবেন।
+          </div>
+        </li>
       </ol>
     </section>
   </div>

@@ -1,0 +1,200 @@
+{% extends "chairmanpanel/base.html" %}
+{% block title %}Department Students Directory &middot; বিভাগীয় চেয়ারম্যান প্যানেল{% endblock %}
+{% block content %}
+
+<!-- Header & Title -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 px-3 py-0.5 text-[11px] font-bold">
+        {{ department.name }}
+      </span>
+      <span class="rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-0.5 text-[11px] font-bold">
+        Academic Dossier &amp; Results
+      </span>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-white font-display mt-2">বিভাগীয় শিক্ষার্থীদের তালিকা ও ফলাফল</h1>
+    <p class="text-[13.5px] text-slate-300">শিক্ষার্থীদের তথ্য বিবরণী, বর্ষ ও সেমিস্টারভিত্তিক অনুসন্ধান এবং পূর্ণাঙ্গ ফলাফল পর্যালোচনা।</p>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <span class="rounded-2xl border border-blue-500/30 bg-blue-950/60 px-4 py-2 text-[13px] font-extrabold text-white shadow-md">
+      মোট শিক্ষার্থী: <span class="text-sky-300 font-mono">{{ students|length }}</span> জন
+    </span>
+  </div>
+</div>
+
+<!-- Extra Search & Filter Card (Colorful & Intuitive) -->
+<div class="mb-8 rounded-3xl border border-blue-900/60 bg-[#0a1329]/95 p-6 shadow-2xl backdrop-blur-md">
+  <form method="get" class="space-y-4">
+    <!-- Row 1: Search and Dropdowns -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- Keyword search -->
+      <div class="lg:col-span-2">
+        <label class="block text-[11px] font-bold text-blue-300 uppercase tracking-wider mb-1.5">শিক্ষার্থীর নাম বা আইডি দিয়ে অনুসন্ধান:</label>
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" name="q" value="{{ query|default:'' }}" placeholder="আইডি (যেমন: 22111121), নাম, রেজি. নম্বর বা মোবাইল..."
+                 class="w-full rounded-2xl border border-slate-700 bg-slate-900/90 py-2.5 pl-10 pr-3.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+        </div>
+      </div>
+
+      <!-- Year Filter -->
+      <div>
+        <label class="block text-[11px] font-bold text-blue-300 uppercase tracking-wider mb-1.5">বর্ষ (Year of Study):</label>
+        <select name="year" class="w-full rounded-2xl border border-slate-700 bg-slate-900/90 py-2.5 px-3.5 text-[13px] text-white outline-none focus:border-blue-500">
+          <option value="">সকল বর্ষ (All Years)</option>
+          {% for y_val, y_label in years %}
+          <option value="{{ y_val }}" {% if selected_year == y_val %}selected{% endif %}>{{ y_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Semester Filter -->
+      <div>
+        <label class="block text-[11px] font-bold text-blue-300 uppercase tracking-wider mb-1.5">সেমিস্টার (Semester):</label>
+        <select name="sem" class="w-full rounded-2xl border border-slate-700 bg-slate-900/90 py-2.5 px-3.5 text-[13px] text-white outline-none focus:border-blue-500">
+          <option value="">সকল সেমিস্টার (All Semesters)</option>
+          {% for s_val, s_label in semesters %}
+          <option value="{{ s_val }}" {% if selected_sem == s_val %}selected{% endif %}>{{ s_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Row 2: Quick Year + Semester Combination Pills & Submit -->
+    <div class="pt-3 border-t border-blue-900/50 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11.5px] font-bold text-slate-400 mr-1.5">কুইক সেমিস্টার ফিল্টার:</span>
+        <a href="{% url 'chairmanpanel:students' %}{% if query %}?q={{ query }}{% endif %}"
+           class="rounded-xl px-3 py-1 text-[11.5px] font-bold transition {% if not selected_year_sem and not selected_year and not selected_sem %}bg-blue-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          All
+        </a>
+        <a href="?year_sem=1-1{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '1-1' %}bg-sky-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ১/১ (1st Year, 1st Sem)
+        </a>
+        <a href="?year_sem=1-2{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '1-2' %}bg-sky-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ১/২ (1st Year, 2nd Sem)
+        </a>
+        <a href="?year_sem=2-1{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '2-1' %}bg-indigo-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ২/১ (2nd Year, 1st Sem)
+        </a>
+        <a href="?year_sem=2-2{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '2-2' %}bg-indigo-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ২/২ (2nd Year, 2nd Sem)
+        </a>
+        <a href="?year_sem=3-1{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '3-1' %}bg-purple-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ৩/১ (3rd Year, 1st Sem)
+        </a>
+        <a href="?year_sem=3-2{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '3-2' %}bg-purple-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ৩/২ (3rd Year, 2nd Sem)
+        </a>
+        <a href="?year_sem=4-1{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '4-1' %}bg-emerald-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ৪/১ (4th Year, 1st Sem)
+        </a>
+        <a href="?year_sem=4-2{% if query %}&q={{ query }}{% endif %}"
+           class="rounded-xl px-2.5 py-1 text-[11.5px] font-bold transition {% if selected_year_sem == '4-2' %}bg-emerald-600 text-white shadow-md{% else %}bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white{% endif %}">
+          ৪/২ (4th Year, 2nd Sem)
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        {% if query or selected_year or selected_sem or selected_year_sem %}
+        <a href="{% url 'chairmanpanel:students' %}" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-[12px] font-semibold text-slate-300 hover:bg-slate-700">
+          ফিল্টার রিসেট
+        </a>
+        {% endif %}
+        <button type="submit"
+                class="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-5 py-2 text-[13px] font-bold text-white shadow-md shadow-blue-600/30 transition active:scale-95 flex items-center gap-1.5">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>ফিল্টার ও অনুসন্ধান</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Students Directory Table Card (Colored Container) -->
+<div class="rounded-3xl border border-blue-900/50 bg-[#0a1329]/95 shadow-2xl overflow-hidden backdrop-blur-md">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="bg-[#081022] text-[11px] uppercase tracking-wider text-slate-400 border-b border-blue-900/60 font-bold">
+        <tr>
+          <th class="py-3.5 px-5">Student ID &amp; Reg</th>
+          <th class="py-3.5 px-5">শিক্ষার্থীর নাম</th>
+          <th class="py-3.5 px-5">বর্ষ ও সেমিস্টার (Year/Sem)</th>
+          <th class="py-3.5 px-5">সেশন / ব্যাচ</th>
+          <th class="py-3.5 px-5">ফলাফল (CGPA)</th>
+          <th class="py-3.5 px-5">স্ট্যাটাস</th>
+          <th class="py-3.5 px-5 text-right">পদক্ষেপ (Action)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blue-950/70">
+        {% for s in students %}
+        <tr class="hover:bg-blue-950/40 transition">
+          <td class="py-4 px-5">
+            <span class="font-mono font-extrabold text-sky-400 block text-[13.5px]">{{ s.student_id }}</span>
+            <span class="text-[11px] text-slate-400 font-mono">Reg: {{ s.registration_no }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-bold text-white block text-[14px]">{{ s.name_bn|default:s.user.display_name }}</span>
+            <span class="text-[11.5px] text-slate-400 uppercase font-mono">{{ s.user.display_name }}</span>
+            <span class="text-[11px] text-slate-500 block">{{ s.user.email }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500/20 to-indigo-500/20 text-blue-300 border border-blue-500/40 px-3 py-0.5 text-[11.5px] font-extrabold shadow-sm">
+              {{ s.level }} বর্ষ / {{ s.semester }} সেমিস্টার ({{ s.level }}/{{ s.semester }})
+            </span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-semibold text-slate-200 block">{{ s.session }}</span>
+            <span class="text-[11px] text-slate-400">ব্যাচ: {{ s.batch_year }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            {% if s.cgpa > 0 %}
+            <span class="inline-flex items-center gap-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 text-[12px] font-extrabold font-mono shadow-sm">
+              {{ s.cgpa|floatformat:2 }} / 4.00
+            </span>
+            {% else %}
+            <span class="text-slate-500 text-[12px] italic">ফল প্রকাশিত হয়নি</span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 text-[10.5px] font-bold">
+              {{ s.get_status_display }}
+            </span>
+          </td>
+
+          <td class="py-4 px-5 text-right">
+            <!-- Option to view all info and semester-wise results -->
+            <a href="{% url 'chairmanpanel:student_detail' s.pk %}"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 py-2 text-[12px] font-bold text-white shadow-md shadow-blue-600/30 transition active:scale-95">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>বিস্তারিত ও ফলাফল</span>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="p-12 text-center text-slate-400">
+            নির্বাচিত ফিল্টারের সাথে মিলে এমন কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

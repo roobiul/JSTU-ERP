@@ -1,40 +1,40 @@
 {% extends "studentpanel/base.html" %}
 {% block title %}Payment invoice{% endblock %}
 {% block content %}
-<div class="mb-6"><h1 class="page-title">Payment invoice</h1>
-  <p class="page-sub">Pay at the bank counter, then upload the slip against the invoice for the Accounts Office to verify.</p></div>
+<div class="mb-6"><h1 class="page-title text-white">Payment invoice</h1>
+  <p class="page-sub text-slate-400">Pay at the bank counter, then upload the slip against the invoice for the Accounts Office to verify.</p></div>
 
 <div class="mb-5 grid gap-4 sm:grid-cols-3">
-  <div class="stat"><span class="stat-ico bg-rose-100 text-rose-700">
+  <div class="stat"><span class="stat-ico bg-rose-500/20 text-rose-400">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg></span>
-    <div><p class="text-[12px] text-slate-500">Outstanding</p><p class="font-display text-lg font-extrabold text-slate-800">BDT {{ outstanding }}</p></div></div>
-  <div class="stat"><span class="stat-ico bg-emerald-100 text-emerald-700">
+    <div><p class="text-[12px] text-slate-400">Outstanding</p><p class="font-display text-2xl font-extrabold text-white">BDT {{ outstanding }}</p></div></div>
+  <div class="stat"><span class="stat-ico bg-emerald-500/20 text-emerald-400">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-    <div><p class="text-[12px] text-slate-500">Payments made</p><p class="font-display text-lg font-extrabold text-slate-800">{{ payments|length }}</p></div></div>
-  <div class="stat"><span class="stat-ico bg-sky-100 text-sky-700">
+    <div><p class="text-[12px] text-slate-400">Payments made</p><p class="font-display text-2xl font-extrabold text-white">{{ payments|length }}</p></div></div>
+  <div class="stat"><span class="stat-ico bg-sky-500/20 text-sky-400">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/></svg></span>
-    <div><p class="text-[12px] text-slate-500">Invoices issued</p><p class="font-display text-lg font-extrabold text-slate-800">{{ fillups|length }}</p></div></div>
+    <div><p class="text-[12px] text-slate-400">Invoices issued</p><p class="font-display text-2xl font-extrabold text-white">{{ fillups|length }}</p></div></div>
 </div>
 
 <section class="card mb-5 overflow-hidden">
-  <div class="card-head"><h2 class="card-title">Invoices</h2></div>
+  <div class="card-head"><h2 class="card-title text-white">Invoices</h2></div>
   <div class="overflow-x-auto">
     <table class="tbl">
       <thead><tr><th>Invoice</th><th>Examination</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead>
       <tbody>
         {% for f in fillups %}
         <tr>
-          <td class="font-mono font-semibold text-slate-800">{{ f.invoice_no }}</td>
-          <td>{{ f.deadline.exam_title }}</td>
-          <td class="font-semibold text-slate-800">BDT {{ f.amount }}</td>
-          <td><span class="chip {% if f.payment_status == 'PAID' %}bg-emerald-100 text-emerald-700{% else %}bg-rose-100 text-rose-700{% endif %}">{{ f.get_payment_status_display }}</span></td>
+          <td class="font-mono font-semibold text-white">{{ f.invoice_no|default:f.display_invoice_no }}</td>
+          <td class="text-slate-200">{{ f.deadline.exam_title }}</td>
+          <td class="font-semibold text-white">BDT {{ f.amount }}</td>
+          <td><span class="chip {% if f.payment_status == 'PAID' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% else %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% endif %} font-bold">{{ f.get_payment_status_display }}</span></td>
           <td>
             {% if f.payment_status == 'UNPAID' %}
             <a href="{% url 'studentpanel:form_fillup_payment' f.pk %}"
                class="btn px-4 py-1.5 text-[12.5px]">Upload receipt</a>
             {% else %}
             <a href="{% url 'studentpanel:form_fillup_payment' f.pk %}"
-               class="text-[12.5px] font-semibold text-brand-600 hover:underline">View receipt</a>
+               class="text-[12.5px] font-semibold text-emerald-400 hover:underline">View receipt</a>
             {% endif %}
           </td>
         </tr>
@@ -45,18 +45,18 @@
 </section>
 
 <section class="card overflow-hidden">
-  <div class="card-head"><h2 class="card-title">Payment history</h2></div>
+  <div class="card-head"><h2 class="card-title text-white">Payment history</h2></div>
   <div class="overflow-x-auto">
     <table class="tbl">
       <thead><tr><th>Date</th><th>Invoice</th><th>Method</th><th>Transaction</th><th>Amount</th><th>Status</th></tr></thead>
       <tbody>
         {% for p in payments %}
-        <tr><td>{{ p.payment_date|date:"d M Y, h:i A" }}</td>
-          <td class="font-mono">{{ p.invoice_no }}</td>
-          <td>{{ p.get_method_display }}</td>
-          <td class="font-mono text-[12.5px]">{{ p.transaction_id }}</td>
-          <td class="font-semibold text-slate-800">BDT {{ p.amount }}</td>
-          <td><span class="chip {% if p.status == 'VERIFIED' %}bg-emerald-100 text-emerald-700{% elif p.status == 'FAILED' %}bg-rose-100 text-rose-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ p.get_status_display }}</span></td></tr>
+        <tr><td class="text-slate-300">{{ p.payment_date|date:"d M Y, h:i A" }}</td>
+          <td class="font-mono text-white">{{ p.invoice_no }}</td>
+          <td class="text-slate-200">{{ p.get_method_display }}</td>
+          <td class="font-mono text-[12.5px] text-slate-300">{{ p.transaction_id }}</td>
+          <td class="font-semibold text-white">BDT {{ p.amount }}</td>
+          <td><span class="chip {% if p.status == 'VERIFIED' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% elif p.status == 'FAILED' %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% else %}bg-amber-500/20 text-amber-300 border border-amber-500/30{% endif %} font-bold">{{ p.get_status_display }}</span></td></tr>
         {% empty %}<tr><td colspan="6" class="empty">No payments recorded.</td></tr>{% endfor %}
       </tbody>
     </table>

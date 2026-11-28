@@ -1,37 +1,37 @@
 {% extends "studentpanel/base.html" %}
 {% block title %}My enrollments{% endblock %}
 {% block content %}
-<div class="mb-6"><h1 class="page-title">My enrollments</h1>
-  <p class="page-sub">Courses offered for Level {{ student.level }}, Semester {{ student.semester }} in your department.</p></div>
+<div class="mb-6"><h1 class="page-title text-white">My enrollments</h1>
+  <p class="page-sub text-slate-400">Courses offered for Level {{ student.level }}, Semester {{ student.semester }} in your department.</p></div>
 
 {% if deadline %}
-<div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4">
-  <div><p class="font-display text-[14px] font-bold text-brand-900">{{ deadline.exam_title }}</p>
-    <p class="text-[12.5px] text-brand-700">Enrollment window {{ deadline.start_date|date:"d M" }} &ndash; {{ deadline.end_date|date:"d M Y" }}</p></div>
-  <span class="chip bg-brand-700 text-white">{{ deadline.window_state }}</span>
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-slate-900/90 px-5 py-4 backdrop-blur-md">
+  <div><p class="font-display text-[14.5px] font-bold text-white">{{ deadline.exam_title }}</p>
+    <p class="text-[12.5px] text-emerald-300 mt-0.5">Enrollment window {{ deadline.start_date|date:"d M" }} &ndash; {{ deadline.end_date|date:"d M Y" }}</p></div>
+  <span class="chip bg-emerald-500 text-slate-950 font-bold px-3 py-1">{{ deadline.window_state }}</span>
 </div>
 {% endif %}
 
 <div class="grid gap-5 lg:grid-cols-2">
   <section class="card overflow-hidden">
-    <div class="card-head"><h2 class="card-title">Enrolled courses</h2></div>
+    <div class="card-head"><h2 class="card-title text-white">Enrolled courses</h2></div>
     <div class="overflow-x-auto">
       <table class="tbl">
         <thead><tr><th>Course</th><th>Teacher</th><th>Credit</th><th>Status</th><th></th></tr></thead>
         <tbody>
           {% for e in mine %}
           <tr>
-            <td><span class="font-mono font-semibold text-slate-800">{{ e.offer.course.course_code }}</span>
+            <td><span class="font-mono font-semibold text-white">{{ e.offer.course.course_code }}</span>
               <span class="block text-[12px] text-slate-400">{{ e.offer.course.title }}</span></td>
-            <td>{{ e.offer.teacher.user.display_name|default:"-" }}</td>
-            <td>{{ e.offer.course.credit }}</td>
-            <td><span class="chip {% if e.status == 'ENROLLED' %}bg-emerald-100 text-emerald-700{% elif e.status == 'CANCELLED' %}bg-rose-100 text-rose-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ e.get_status_display }}</span></td>
+            <td class="text-slate-300">{{ e.offer.teacher.user.display_name|default:"-" }}</td>
+            <td class="text-slate-300">{{ e.offer.course.credit }}</td>
+            <td><span class="chip {% if e.status == 'ENROLLED' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% elif e.status == 'CANCELLED' %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% else %}bg-slate-800 text-slate-400 border border-slate-700{% endif %} font-bold">{{ e.get_status_display }}</span></td>
             <td class="text-right">
               {% if e.status == 'ENROLLED' %}
               <form method="post">{% csrf_token %}
                 <input type="hidden" name="offer" value="{{ e.offer.pk }}">
                 <input type="hidden" name="action" value="cancel">
-                <button class="text-[12.5px] font-semibold text-rose-600 hover:underline">Cancel</button>
+                <button class="text-[12.5px] font-semibold text-rose-400 hover:underline">Cancel</button>
               </form>{% endif %}
             </td>
           </tr>
@@ -42,17 +42,17 @@
   </section>
 
   <section class="card overflow-hidden">
-    <div class="card-head"><h2 class="card-title">Available course offers</h2></div>
+    <div class="card-head"><h2 class="card-title text-white">Available course offers</h2></div>
     <div class="overflow-x-auto">
       <table class="tbl">
         <thead><tr><th>Course</th><th>Category</th><th>Seats</th><th></th></tr></thead>
         <tbody>
           {% for o in available %}
           <tr>
-            <td><span class="font-mono font-semibold text-slate-800">{{ o.course.course_code }}</span>
+            <td><span class="font-mono font-semibold text-white">{{ o.course.course_code }}</span>
               <span class="block text-[12px] text-slate-400">{{ o.course.title }}</span></td>
-            <td>{{ o.course.get_category_display }}</td>
-            <td><span class="font-semibold {% if o.seats_left %}text-slate-700{% else %}text-rose-600{% endif %}">{{ o.seats_left }}</span>
+            <td class="text-slate-300">{{ o.course.get_category_display }}</td>
+            <td><span class="font-semibold {% if o.seats_left %}text-emerald-400{% else %}text-rose-400{% endif %}">{{ o.seats_left }}</span>
               <span class="text-slate-400">/ {{ o.seat_capacity }}</span></td>
             <td class="text-right">
               <form method="post">{% csrf_token %}
@@ -69,15 +69,16 @@
 </div>
 
 <section class="card mt-5 overflow-hidden">
-  <div class="card-head"><h2 class="card-title">Class routine</h2></div>
+  <div class="card-head"><h2 class="card-title text-white">Class routine</h2></div>
   <div class="overflow-x-auto">
     <table class="tbl">
       <thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Room</th></tr></thead>
       <tbody>
         {% for c in routine %}
-        <tr><td class="font-semibold text-slate-800">{{ c.get_day_display }}</td>
-          <td>{{ c.start_time|time:"h:i A" }} &ndash; {{ c.end_time|time:"h:i A" }}</td>
-          <td class="font-mono">{{ c.offer.course.course_code }}</td><td>{{ c.room }}</td></tr>
+        <tr><td class="font-semibold text-white">{{ c.get_day_display }}</td>
+          <td class="text-slate-300">{{ c.start_time|time:"h:i A" }} &ndash; {{ c.end_time|time:"h:i A" }}</td>
+          <td class="font-mono text-emerald-300">{{ c.offer.course.course_code }}</td>
+          <td class="text-slate-300">{{ c.room }}</td></tr>
         {% empty %}<tr><td colspan="4" class="empty">The class routine has not been published yet.</td></tr>{% endfor %}
       </tbody>
     </table>

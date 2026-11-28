@@ -1,0 +1,283 @@
+{% extends "provostpanel/base.html" %}
+{% block title %}Dashboard &middot; হল প্রাধ্যক্ষ প্যানেল{% endblock %}
+
+{% block content %}
+<!-- Executive Welcome Hero Banner (Calm Dark Navy with Soft Ambient Style) -->
+<div class="mb-8 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-[#0a1226] p-7 sm:p-9 text-white shadow-md border border-slate-800 relative overflow-hidden">
+  <div class="relative z-10">
+    <div class="flex items-center gap-2.5">
+      <span class="rounded-full bg-emerald-500/10 px-3.5 py-1 text-[11px] font-bold text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        হল প্রাধ্যক্ষ অফিসিয়াল পোর্টাল
+      </span>
+      <span class="text-[12.5px] text-slate-400 font-medium">&bull; Office of Hall Provost</span>
+    </div>
+    <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+      স্বাগতম, {{ request.user.display_name }}
+    </h1>
+    <p class="mt-1.5 text-[14px] text-slate-300 font-serif leading-relaxed">
+      প্রাধ্যক্ষ &bull; <strong class="text-white font-sans">{{ hall.name }}</strong> &bull; জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (JSTU)
+    </p>
+  </div>
+
+  <div class="relative z-10 flex flex-wrap items-center gap-3">
+    <!-- Quick Date & Status Badge -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 px-5 py-3.5 text-right shadow-sm">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">বর্তমান তারিখ</p>
+      <p class="text-[15px] font-extrabold text-white font-mono mt-0.5">{{ today|date:"l, d F Y" }}</p>
+      <p class="text-[11px] text-slate-400 mt-0.5">এনক্রিপ্টেড সেশন &bull; অডিট লগ সক্রিয়</p>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Key Stat Divs / Cards (Normal Soft Light Effect matching Chairman Panel) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+
+  <!-- Card 1: Pending Applications -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-md hover:border-slate-700 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">অপেক্ষমান ছাড়পত্র আবেদন</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 group-hover:scale-105 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-white font-display tracking-tight">{{ pending_count }}</span>
+      <span class="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-400 border border-amber-500/20">স্বাক্ষর অপেক্ষমান</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-400">হল ক্লিয়ারেন্স ও সুপারিশের জন্য দাখিলকৃত</p>
+  </div>
+
+  <!-- Card 2: Approved Clearances -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-md hover:border-slate-700 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">অনুমোদিত ও ছাড়পত্র প্রদান</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-white font-display tracking-tight">{{ approved_count }}</span>
+      <span class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald-500/20">সুপারিশ সম্পন্ন</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-400">ডিজিটাল সিল ও স্বাক্ষরযুক্ত ছাড়পত্র</p>
+  </div>
+
+  <!-- Card 3: Hall Residents -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-md hover:border-slate-700 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">হল শিক্ষার্থী সংখ্যা</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20 group-hover:scale-105 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-white font-display tracking-tight">{{ total_residents }}</span>
+      <span class="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-bold text-sky-400 border border-sky-500/20">নিবন্ধিত আবাসিক</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-400">{{ cleared_residents }} জনের হলের দেনা-পাওনা নেই</p>
+  </div>
+
+  <!-- Card 4: Rooms & Capacity -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-md hover:border-slate-700 transition group">
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] font-bold uppercase tracking-wider text-slate-400">আসন ও ধারণক্ষমতা</span>
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-purple-500/10 text-purple-400 border border-purple-500/20 group-hover:scale-105 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 4v16"/><path d="M14 10h.01"/><path d="M14 14h.01"/></svg>
+      </span>
+    </div>
+    <div class="mt-4 flex items-baseline gap-2.5">
+      <span class="text-3xl sm:text-4xl font-extrabold text-white font-display tracking-tight">{{ hall.allocated_seats|default:350 }}</span>
+      <span class="rounded-full bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-bold text-purple-400 border border-purple-500/20">/ {{ hall.total_seats|default:480 }} সিট</span>
+    </div>
+    <p class="mt-2 text-[12px] text-slate-400">মোট কক্ষ: {{ hall.total_rooms|default:120 }} টি</p>
+  </div>
+
+</div>
+
+<!-- Middle Section: Signature Preview Card & Quick Actions -->
+<div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+  <!-- Digital Signature & Official Seal Showcase Card -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 sm:p-7 shadow-md lg:col-span-2">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <h2 class="text-[16px] font-extrabold text-white font-display flex items-center gap-2.5">
+          <span class="grid h-8 w-8 place-items-center rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <span>হল প্রাধ্যক্ষের অফিসিয়াল ডিজিটাল স্বাক্ষর ও সিল স্ট্যাটাস</span>
+        </h2>
+        <p class="text-[12.5px] text-slate-400 mt-1">শিক্ষার্থীর সনদপত্র উত্তোলনের ছাড়পত্রে এই ডিজিটাল স্বাক্ষর ও সিল স্বয়ংক্রিয়ভাবে অঙ্কিত হবে।</p>
+      </div>
+
+      <a href="{% url 'provostpanel:signature' %}"
+         class="rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-[12.5px] font-bold shadow-md transition active:scale-95">
+        সিল ও স্বাক্ষর পরিবর্তন &rarr;
+      </a>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center gap-6">
+      <div class="h-24 w-56 rounded-2xl border-2 border-dashed border-slate-700 bg-white p-2.5 grid place-items-center shadow-inner">
+        {% if teacher.signature %}
+          <img src="{{ teacher.signature.url }}" alt="Provost Signature" class="max-h-20 object-contain">
+        {% else %}
+          <span class="text-[11.5px] text-rose-500 font-bold italic text-center">[ডিফল্ট স্বাক্ষর যুক্ত করুন]</span>
+        {% endif %}
+      </div>
+
+      <div class="flex-1 min-w-[280px]">
+        <div class="space-y-1.5 text-[13px]">
+          <p><strong class="text-slate-400">স্বাক্ষরকারী:</strong> <span class="text-white font-semibold">{{ teacher.user.display_name }} (হল প্রাধ্যক্ষ)</span></p>
+          <p><strong class="text-slate-400">সিল টেক্সট:</strong> <span class="font-serif text-slate-300">"{{ teacher.official_seal|default:'প্রাধ্যক্ষ, বঙ্গবন্ধু শেখ মুজিবুর রহমান হল, জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়' }}"</span></p>
+          <p class="text-[11.5px] text-slate-400">প্রতিটি আবেদনে অনুমোদনের সাথে সাথে অফিশিয়াল ছাড়পত্রে এই স্বাক্ষর ও সিল অঙ্কিত হবে।</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Clearance Actions -->
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-md flex flex-col justify-between">
+    <div>
+      <h3 class="font-display text-[15px] font-bold text-white mb-1">কুইক অ্যাকশন ও শর্টকাট</h3>
+      <p class="text-[12px] text-slate-400 mb-4">গুরুত্বপূর্ণ প্রাধ্যক্ষ মেনুতে সরাসরি প্রবেশ করুন</p>
+
+      <div class="space-y-2.5">
+        <a href="{% url 'provostpanel:applications' %}?status=pending"
+           class="flex items-center justify-between rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3 text-[13px] font-bold text-amber-300 hover:bg-amber-500/15 transition">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>পেন্ডিং ছাড়পত্র কিউ</span>
+          </div>
+          <span class="rounded-full bg-amber-500 text-slate-950 px-2 py-0.5 text-[11px] font-black">{{ pending_count }}</span>
+        </a>
+
+        <a href="{% url 'provostpanel:residents' %}"
+           class="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/40 p-3 text-[13px] font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span>আবাসিক শিক্ষার্থী ডিরেক্টরি</span>
+          </div>
+          <span class="text-slate-400">&rarr;</span>
+        </a>
+
+        <a href="{% url 'provostpanel:rooms' %}"
+           class="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/40 p-3 text-[13px] font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+          <div class="flex items-center gap-2.5">
+            <svg class="h-4 w-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>
+            <span>কক্ষ ও সিট বণ্টন ভিউ</span>
+          </div>
+          <span class="text-slate-400">&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-4 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+      <span>হল কোড: {{ hall.code }}</span>
+      <span class="text-slate-400 font-bold">জাবিপ্রবি হল প্রশাসন</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent Clearance Applications Table Card -->
+<div class="rounded-3xl border border-slate-800 bg-[#0a1226] shadow-md overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6 bg-[#080e1e]">
+    <div>
+      <h2 class="text-[16px] font-extrabold text-white font-display flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        </span>
+        <span>সাম্প্রতিক ছাড়পত্র ও সনদ প্রত্যাহারের আবেদনসমূহ (Live Clearance Queue)</span>
+      </h2>
+      <p class="text-[12.5px] text-slate-400 mt-0.5">পরীক্ষা নিয়ন্ত্রণ দপ্তর থেকে প্রেরিত প্রত্যয়ন ও মূলসনদ উত্তোলন আবেদন</p>
+    </div>
+
+    <a href="{% url 'provostpanel:applications' %}" class="text-[12.5px] font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1">
+      <span>সকল আবেদন দেখুন &rarr;</span>
+    </a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="bg-[#060a14] text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800 font-bold">
+        <tr>
+          <th class="py-3.5 px-5">ট্র্যাকিং নম্বর</th>
+          <th class="py-3.5 px-5">শিক্ষার্থী আইডি ও নাম</th>
+          <th class="py-3.5 px-5">বিভাগ ও সেশন</th>
+          <th class="py-3.5 px-5">সনদপত্রের প্রকার</th>
+          <th class="py-3.5 px-5">চেয়ারম্যান সুপারিশ</th>
+          <th class="py-3.5 px-5">হল ছাড়পত্র স্ট্যাটাস</th>
+          <th class="py-3.5 px-5 text-right">পদক্ষেপ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800/60">
+        {% for app in recent_apps %}
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-4 px-5">
+            <span class="font-mono font-bold text-sky-400 block text-[13.5px]">{{ app.tracking_no }}</span>
+            <span class="text-[11px] text-slate-400">{{ app.applied_at|date:"d M Y, h:i A" }}</span>
+          </td>
+          <td class="py-4 px-5">
+            <span class="font-bold text-white block">{{ app.name_bn|default:app.name_en }}</span>
+            <span class="text-[11.5px] text-slate-400 font-mono">{{ app.student_reg_id }}</span>
+          </td>
+          <td class="py-4 px-5">
+            <span class="font-semibold text-slate-200 block">{{ app.department_name }}</span>
+            <span class="text-[11px] text-slate-400">সেশন: {{ app.session }}</span>
+          </td>
+          <td class="py-4 px-5">
+            <span class="inline-flex items-center rounded-lg bg-slate-800/80 px-2.5 py-1 text-[11px] font-semibold text-slate-300 border border-slate-700/60">
+              {{ app.get_certificate_type_display }}
+            </span>
+          </td>
+          <td class="py-4 px-5">
+            {% if app.dept_clearance_status == 'APPROVED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-[10.5px] font-bold">
+                &check; অনুমোদিত
+              </span>
+            {% elif app.dept_clearance_status == 'REJECTED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-0.5 text-[10.5px] font-bold">
+                &cross; আপত্তি আছে
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-bold">
+                অপেক্ষমান
+              </span>
+            {% endif %}
+          </td>
+          <td class="py-4 px-5">
+            {% if app.hall_clearance_status == 'APPROVED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+                &check; ক্লিয়ারেন্স সম্পন্ন
+              </span>
+            {% elif app.hall_clearance_status == 'REJECTED' %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+                &cross; আপত্তি দেওয়া হয়েছে
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+                &bull; ছাড়পত্র অপেক্ষমান
+              </span>
+            {% endif %}
+          </td>
+          <td class="py-4 px-5 text-right">
+            <a href="{% url 'provostpanel:application_detail' app.pk %}"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-[12px] font-bold shadow-md transition">
+              <span>রিভিউ ও অনুমোদন</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="p-8 text-center text-slate-400">
+            বর্তমানে কোনো ছাড়পত্র আবেদন জমা নেই।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

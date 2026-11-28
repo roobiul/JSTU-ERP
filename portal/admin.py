@@ -1,9 +1,9 @@
 from django.contrib import admin
 
-from .models import (Award, ComplaintSuggestion, CourseFeedback, Event,
-                     ExamRemuneration, HouseAllotment, LeaveApplication, Notice,
-                     PostgraduateApplication, Publication, ResearchPost,
-                     VehicleRequisition, WebsiteMenu)
+from .models import (ApplicationType, Award, CertificateApplication, ComplaintSuggestion,
+                     CourseFeedback, Event, ExamRemuneration, HallFloor, HallRoom, HallStudent, HouseAllotment,
+                     LeaveApplication, Notice, PostgraduateApplication,
+                     Publication, ResearchPost, ResidentialHall, VehicleRequisition, WebsiteMenu)
 
 
 @admin.register(Notice)
@@ -90,3 +90,46 @@ class ExamRemunerationAdmin(admin.ModelAdmin):
 class PostgraduateApplicationAdmin(admin.ModelAdmin):
     list_display = ("research_title", "student", "supervisor", "program", "status")
     list_filter = ("program", "status")
+
+
+@admin.register(ApplicationType)
+class ApplicationTypeAdmin(admin.ModelAdmin):
+    list_display = ("code", "title", "category", "regular_fee", "urgent_fee", "is_active", "order")
+    list_filter = ("category", "is_active")
+    search_fields = ("title", "code", "description")
+
+
+@admin.register(CertificateApplication)
+class CertificateApplicationAdmin(admin.ModelAdmin):
+    list_display = ("tracking_no", "student", "department_name", "certificate_type",
+                    "delivery_type", "dept_clearance_status", "hall_clearance_status", "status", "applied_at")
+    list_filter = ("status", "dept_clearance_status", "hall_clearance_status", "certificate_type", "delivery_type")
+    search_fields = ("tracking_no", "student_reg_id", "name_bn", "name_en", "mobile_no")
+    raw_id_fields = ("student", "dept_cleared_by", "hall_cleared_by")
+
+
+@admin.register(ResidentialHall)
+class ResidentialHallAdmin(admin.ModelAdmin):
+    list_display = ("name", "name_en", "code", "gender", "provost", "total_floors", "total_rooms", "total_seats", "allocated_seats")
+    search_fields = ("name", "name_en", "code")
+
+
+@admin.register(HallFloor)
+class HallFloorAdmin(admin.ModelAdmin):
+    list_display = ("name", "hall", "floor_number", "order", "total_rooms_count", "total_capacity", "allocated_seats")
+    list_filter = ("hall",)
+    search_fields = ("name", "hall__name")
+
+
+@admin.register(HallRoom)
+class HallRoomAdmin(admin.ModelAdmin):
+    list_display = ("room_number", "hall", "floor", "capacity", "room_type", "is_active", "allocated_count", "vacant_seats")
+    list_filter = ("hall", "floor", "room_type", "is_active")
+    search_fields = ("room_number", "hall__name", "notes")
+
+
+@admin.register(HallStudent)
+class HallStudentAdmin(admin.ModelAdmin):
+    list_display = ("student", "hall", "allotment_type", "room_no", "seat_no", "dues_amount", "is_cleared")
+    list_filter = ("hall", "allotment_type", "is_cleared")
+    search_fields = ("student__student_id", "student__user__first_name", "room_no")

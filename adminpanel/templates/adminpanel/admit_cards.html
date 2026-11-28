@@ -1,47 +1,478 @@
 {% extends "adminpanel/base.html" %}
-{% block title %}Admit card management{% endblock %}
-{% block content %}
-<div class="mb-6"><h1 class="page-title">Admit card management</h1>
-  <p class="page-sub">Bulk-generate admit cards for finally approved students, then release them to the Student Panel.</p></div>
+{% block title %}Admit Card Administration &amp; Clearances{% endblock %}
 
-<div class="grid gap-5 xl:grid-cols-5">
-  <section class="card xl:col-span-2">
-    <div class="card-head"><h2 class="card-title">Bulk generation</h2></div>
-    <div class="divide-y divide-slate-50">
-      {% for d in deadlines %}
-      <div class="px-5 py-4">
-        <p class="font-display text-[14px] font-bold text-slate-800">{{ d.exam_title }}</p>
-        <p class="mt-0.5 text-[12.5px] text-slate-500">{{ d.get_level_display }} &middot; {{ d.year_label }} &middot; Semester {{ d.semester }} &middot; {{ d.calendar_year }}</p>
-        <div class="mt-3 flex gap-2">
-          <form method="post">{% csrf_token %}
-            <input type="hidden" name="deadline" value="{{ d.pk }}"><input type="hidden" name="action" value="generate">
-            <button class="btn px-4 py-2 text-[12.5px]">Generate</button></form>
-          <form method="post">{% csrf_token %}
-            <input type="hidden" name="deadline" value="{{ d.pk }}"><input type="hidden" name="action" value="release">
-            <button class="btn-gold px-4 py-2 text-[12.5px]">Release to students</button></form>
+{% block content %}
+<div class="print-hide mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title text-white">Admit Card Administration &amp; Distribution</h1>
+    <p class="page-sub text-slate-400">Generate, release to students &amp; department chairmen, print authentic examination admit cards, and manage card revocations.</p>
+  </div>
+  {% if card %}
+  <div class="flex items-center gap-3">
+    <button onclick="window.print()" class="btn-gold !py-2.5 !px-5 text-[13.5px] shadow-lg shadow-amber-500/10">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print Admit Card (2 Pages)
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Section 1: Ready For Admit Card Generation (Students with Provost + Chairman Verified Signatures) -->
+<div class="print-hide mb-8">
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-xl">
+    <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-4 mb-5 gap-3">
+      <div class="flex items-center gap-3">
+        <span class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-500/20 text-emerald-400">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        <div>
+          <h2 class="font-display text-[16px] font-bold text-white flex items-center gap-2">
+            <span>প্রবেশপত্র তৈরির জন্য প্রস্তুত আবেদনসমূহ (All Signatures Verified)</span>
+            <span class="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-2.5 py-0.5 font-bold">
+              {{ ready_fillups.count }} টি প্রস্তুত
+            </span>
+          </h2>
+          <p class="text-[12px] text-slate-400">হল প্রাধ্যক্ষ এবং বিভাগীয় চেয়ারম্যান উভয়ের স্বাক্ষর সম্পন্ন হয়েছে &bull; ব্যক্তিগত অথবা একসাথে সকল প্রবেশপত্র তৈরি করুন।</p>
         </div>
       </div>
-      {% empty %}<p class="empty">Declare an enrollment deadline first.</p>{% endfor %}
+
+      {% if ready_fillups %}
+      <div>
+        <form method="post" class="inline" onsubmit="return confirm('অনুমোদিত সকল শিক্ষার্থীর জন্য প্রবেশপত্র তৈরি করতে চান?');">
+          {% csrf_token %}
+          <input type="hidden" name="deadline" value="{{ deadlines.first.pk }}">
+          <input type="hidden" name="action" value="generate">
+          <button type="submit" class="btn-gold !py-2 !px-4 text-[12.5px] shadow-md flex items-center gap-2">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Generate All Approved (সকল প্রস্তুত প্রবেশপত্র তৈরি)</span>
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if ready_fillups %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[12.5px]">
+        <thead class="border-b border-slate-800 text-slate-400 uppercase text-[10.5px] font-bold">
+          <tr>
+            <th class="py-2.5 px-3">শিক্ষার্থী ও আইডি</th>
+            <th class="py-2.5 px-3">বিভাগ ও সেমিস্টার</th>
+            <th class="py-2.5 px-3">হল প্রাধ্যক্ষ স্বাক্ষর</th>
+            <th class="py-2.5 px-3">বিভাগীয় চেয়ারম্যান স্বাক্ষর</th>
+            <th class="py-2.5 px-3 text-right">পদক্ষেপ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60">
+          {% for f in ready_fillups %}
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3 px-3">
+              <p class="font-bold text-white">{{ f.student.user.display_name }}</p>
+              <p class="font-mono text-[11px] text-sky-400 font-semibold">{{ f.student.student_id }} &bull; {{ f.invoice_no }}</p>
+            </td>
+            <td class="py-3 px-3">
+              <p class="text-slate-200">{{ f.student.program.department.name|default:"-" }}</p>
+              <p class="text-[11px] text-slate-400">{{ f.deadline.exam_title }} &bull; Yr {{ f.student.level }}, Sem {{ f.student.semester }}</p>
+            </td>
+            <td class="py-3 px-3">
+              <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-2 py-0.5 text-[10.5px] font-bold inline-flex items-center gap-1">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                স্বাক্ষরিত ({{ f.provost_cleared_at|date:"d M" }})
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-2 py-0.5 text-[10.5px] font-bold inline-flex items-center gap-1">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                স্বাক্ষরিত ({{ f.chairman_cleared_at|date:"d M" }})
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_single">
+                <input type="hidden" name="fillup_id" value="{{ f.pk }}">
+                <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-[11.5px] font-bold shadow transition active:scale-95">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>প্রবেশপত্র তৈরি করুন</span>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="py-6 text-center text-slate-400">
+      <p class="text-[13px] text-slate-300">আপাতত নতুন কোন শিক্ষার্থী প্রবেশপত্র তৈরির জন্য পেন্ডিং নেই।</p>
+      <p class="text-[11.5px] text-slate-500 mt-0.5">হল প্রাধ্যক্ষ এবং চেয়ারম্যান অনুমোদন দিলে এখানে প্রদর্শিত হবে।</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Section: Controller of Examinations Official Signature Management -->
+<div class="print-hide mb-8">
+  <div class="rounded-3xl border border-slate-800 bg-[#0a1226] p-6 shadow-xl">
+    <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-4 mb-5 gap-3">
+      <div class="flex items-center gap-3">
+        <span class="grid h-10 w-10 place-items-center rounded-2xl bg-amber-500/20 text-amber-300">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+        <div>
+          <h2 class="font-display text-[16px] font-bold text-white flex items-center gap-2">
+            <span>পরীক্ষা নিয়ন্ত্রকের অফিসিয়াল ডিজিটাল স্বাক্ষর ও সিল (Controller Signature Setup)</span>
+            <span class="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-2.5 py-0.5 font-bold">
+              সক্রিয় (Active)
+            </span>
+          </h2>
+          <p class="text-[12px] text-slate-400">অ্যাডমিন প্রবেশপত্র অনুমোদন ও ইস্যু করলে এই ডিজিটাল স্বাক্ষরটি স্বয়ংক্রিয়ভাবে প্রবেশপত্রে সংযুক্ত হবে।</p>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="grid gap-6 lg:grid-cols-12 items-center">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_controller_signature">
+
+      <!-- Left: Signature Preview Box (Exactly matching the user's uploaded image style) -->
+      <div class="lg:col-span-4 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">প্রবেশপত্রে যেরূপ প্রদর্শিত হবে (Preview):</p>
+        
+        <div class="mx-auto rounded-xl bg-white p-4 text-black shadow-lg max-w-[260px]">
+          <div class="h-12 flex items-end justify-center mb-1">
+            {% if controller_setting.signature %}
+            <img src="{{ controller_setting.signature.url }}" alt="Controller Signature" class="max-h-11 max-w-[150px] object-contain">
+            {% else %}
+            <span class="text-[11px] text-amber-700 italic">স্বাক্ষর আপলোড করা হয়নি</span>
+            {% endif %}
+          </div>
+          <p class="text-[13px] font-bold text-black border-t border-dashed border-black pt-1 leading-tight">
+            {{ controller_setting.title|default:"পরীক্ষা নিয়ন্ত্রক (অতিরিক্ত দায়িত্ব)" }}
+          </p>
+          <p class="text-[11.5px] font-semibold text-black mt-0.5 leading-tight">
+            {{ controller_setting.institution|default:"জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়" }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Settings & Upload Form Fields -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="block text-[11.5px] font-bold text-slate-300 uppercase mb-1">পরীক্ষা নিয়ন্ত্রকের পদবী:</label>
+            <input type="text" name="controller_title" value="{{ controller_setting.title|default:'পরীক্ষা নিয়ন্ত্রক (অতিরিক্ত দায়িত্ব)' }}"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-[13px] text-white outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-slate-300 uppercase mb-1">বিশ্ববিদ্যালয়ের নাম:</label>
+            <input type="text" name="institution_name" value="{{ controller_setting.institution|default:'জামালপুর বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়' }}"
+                   class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-[13px] text-white outline-none focus:border-amber-400">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-slate-300 uppercase mb-1">নতুন স্বাক্ষর আপলোড করুন (PNG/JPG ট্রান্সপারেন্ট):</label>
+          <input type="file" name="signature" accept="image/*"
+                 class="w-full text-[12px] text-slate-300 file:mr-4 file:rounded-xl file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:text-slate-950 file:font-bold hover:file:bg-amber-400 cursor-pointer">
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="apply_to_all_cards" value="1" checked class="h-4 w-4 rounded border-slate-700 bg-slate-800 text-amber-500 focus:ring-0">
+            <span class="text-[12.5px] text-slate-300">ইস্যুকৃত ও ভবিষ্যৎ সকল প্রবেশপত্রে এই স্বাক্ষর ও পদবী প্রযোজ্য করুন</span>
+          </label>
+
+          <button type="submit" class="btn-gold !py-2 !px-5 text-[12.5px] font-bold flex items-center gap-2 shadow-lg">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>স্বাক্ষর ও পদবী সংরক্ষণ করুন</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Management Controls (Bulk Generation, Deadlines & Directory) -->
+<div class="print-hide mb-8 grid gap-5 lg:grid-cols-12">
+  <!-- Section 2: Bulk Generation & Release (lg:col-span-4) -->
+  <section class="card lg:col-span-4 overflow-hidden">
+    <div class="card-head">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/20 text-amber-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </span>
+        <div>
+          <h2 class="card-title">Bulk Release to Students &amp; Chairman</h2>
+          <p class="text-[12px] text-slate-400">Release batches for active examination sessions</p>
+        </div>
+      </div>
+    </div>
+    <div class="divide-y divide-slate-800/80">
+      {% for d in deadlines %}
+      <div class="p-4 transition hover:bg-slate-800/30">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-display text-[14px] font-bold text-white">{{ d.exam_title }}</h3>
+            <p class="mt-0.5 text-[12px] text-slate-400">
+              {{ d.get_level_display }} &bull; {{ d.year_label }} &bull; Sem {{ d.semester }}
+            </p>
+          </div>
+          <span class="chip border border-slate-700 bg-slate-800 text-slate-300 !text-[10px]">
+            Yr {{ d.year }}, S{{ d.semester }}
+          </span>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2 pt-2 border-t border-slate-800/60">
+          <form method="post" class="inline">{% csrf_token %}
+            <input type="hidden" name="deadline" value="{{ d.pk }}">
+            <input type="hidden" name="action" value="generate">
+            <button class="btn !py-1.5 !px-3 !text-[12px]">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Generate Cards
+            </button>
+          </form>
+          <form method="post" class="inline" onsubmit="return confirm('এই উইন্ডোর সকল প্রবেশপত্র শিক্ষার্থী ও চেয়ারম্যান প্যানেলে প্রকাশ/প্রেরণ করতে চান?');">{% csrf_token %}
+            <input type="hidden" name="deadline" value="{{ d.pk }}">
+            <input type="hidden" name="action" value="release">
+            <button class="btn-gold !py-1.5 !px-3 !text-[12px]">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Release All &rarr;
+            </button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <p class="empty">Declare an enrollment deadline first to generate admit cards.</p>
+      {% endfor %}
     </div>
   </section>
 
-  <section class="card xl:col-span-3 overflow-hidden">
-    <div class="card-head"><h2 class="card-title">Generated admit cards</h2>
-      <span class="chip bg-emerald-100 text-emerald-700">{{ released }} released</span></div>
-    <div class="max-h-[560px] overflow-auto">
+  <!-- Section 3: Generated Admit Cards Directory (lg:col-span-8) -->
+  <section class="card lg:col-span-8 overflow-hidden">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Generated Admit Cards Directory</h2>
+        <p class="text-[12px] text-slate-400">Manage release, download, and cancel/revoke admit cards</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="chip border border-emerald-500/30 bg-emerald-500/20 text-emerald-300">
+          {{ released }} Released
+        </span>
+        {% if revoked > 0 %}
+        <span class="chip border border-rose-500/30 bg-rose-500/20 text-rose-300">
+          {{ revoked }} Revoked
+        </span>
+        {% endif %}
+        <span class="chip border border-slate-700 bg-slate-800 text-slate-300">
+          {{ cards.count }} Total
+        </span>
+      </div>
+    </div>
+    <div class="max-h-[420px] overflow-auto">
       <table class="tbl">
-        <thead class="sticky top-0"><tr><th>Serial</th><th>Student</th><th>Examination</th><th>Issued</th><th>State</th></tr></thead>
+        <thead class="sticky top-0 z-10">
+          <tr>
+            <th>Serial</th>
+            <th>Student</th>
+            <th>Exam Window</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
         <tbody>
           {% for c in cards %}
-          <tr><td class="font-mono font-semibold text-slate-800">{{ c.serial_no }}</td>
-            <td>{{ c.student.user.display_name }}<span class="block font-mono text-[11.5px] text-slate-400">{{ c.student.student_id }}</span></td>
-            <td>{{ c.deadline.exam_title }}</td>
-            <td>{{ c.issue_date|date:"d M Y" }}</td>
-            <td><span class="chip {% if c.is_released %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">{% if c.is_released %}Released{% else %}Withheld{% endif %}</span></td></tr>
-          {% empty %}<tr><td colspan="5" class="empty">No admit cards generated yet.</td></tr>{% endfor %}
+          <tr class="{% if card and card.pk == c.pk %}bg-amber-500/10 border-l-4 border-l-amber-500{% endif %}">
+            <td class="font-mono text-[12px] font-semibold text-slate-300">{{ c.serial_no }}</td>
+            <td>
+              <div class="min-w-0">
+                <p class="truncate font-semibold text-white">{{ c.student.user.display_name }}</p>
+                <p class="font-mono text-[11px] text-slate-400">{{ c.student.student_id }}</p>
+              </div>
+            </td>
+            <td>
+              <span class="text-[12px] text-slate-300">{{ c.deadline.exam_title }}</span>
+              <span class="block text-[11px] text-slate-400">{{ c.deadline.get_level_display }} Y{{ c.deadline.year }}/S{{ c.deadline.semester }}</span>
+            </td>
+            <td>
+              {% if c.is_revoked %}
+              <span class="chip border border-rose-500/30 bg-rose-500/20 text-rose-300 !text-[10px] font-bold" title="{{ c.revoked_reason }}">
+                বাতিল (Revoked)
+              </span>
+              {% elif c.is_released %}
+              <span class="chip border border-emerald-500/30 bg-emerald-500/20 text-emerald-300 !text-[10px] font-bold">
+                প্রকাশিত (Sent)
+              </span>
+              {% else %}
+              <span class="chip border border-amber-500/30 bg-amber-500/20 text-amber-300 !text-[10px]">
+                Not Released
+              </span>
+              {% endif %}
+            </td>
+            <td class="text-right space-x-1">
+              <a href="?card={{ c.pk }}" class="btn-ghost !py-1 !px-2.5 !text-[11.5px] {% if card and card.pk == c.pk %}border-amber-400 text-amber-300 bg-amber-500/20{% endif %}">
+                Preview
+              </a>
+
+              {% if not c.is_released and not c.is_revoked %}
+              <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="release_single">
+                <input type="hidden" name="card_id" value="{{ c.pk }}">
+                <button type="submit" title="Send to Student & Chairman" class="rounded-lg bg-emerald-600/30 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-300 hover:text-white px-2 py-1 text-[11px] font-bold transition">
+                  Send &rarr;
+                </button>
+              </form>
+              {% endif %}
+
+              {% if not c.is_revoked %}
+              <button type="button" onclick="openRevokeModal('{{ c.pk }}', '{{ c.serial_no }}', '{{ c.student.user.display_name|escapejs }}')"
+                      title="Revoke or Cancel this Admit Card" class="rounded-lg bg-rose-500/10 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 px-2 py-1 text-[11px] font-bold transition">
+                Revoke
+              </button>
+              {% else %}
+              <form method="post" class="inline" onsubmit="return confirm('এই প্রবেশপত্রটি পুনর্বহাল করতে চান?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="restore">
+                <input type="hidden" name="card_id" value="{{ c.pk }}">
+                <button type="submit" title="Restore this Admit Card" class="rounded-lg bg-blue-500/20 hover:bg-blue-600 border border-blue-500/40 text-blue-300 hover:text-white px-2 py-1 text-[11px] font-bold transition">
+                  Restore
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="empty">No admit cards generated yet. Click "Generate Cards" above.</td>
+          </tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>
   </section>
 </div>
+
+<!-- Preview Bar & Controls (Hidden during print) -->
+{% if card %}
+<div class="print-hide mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 backdrop-blur-md">
+  <div class="flex items-center gap-3">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/20 text-amber-300">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10h5M13 14h3"/></svg>
+    </span>
+    <div>
+      <div class="flex items-center gap-2">
+        <h2 class="font-display text-[15px] font-bold text-white">{{ card.student.user.display_name }}</h2>
+        <span class="font-mono text-[12px] text-slate-400">({{ card.student.student_id }})</span>
+        <span class="chip border border-slate-700 bg-slate-800 text-slate-300 font-mono !text-[10px]">{{ card.serial_no }}</span>
+        {% if card.is_revoked %}
+        <span class="chip border border-rose-500/40 bg-rose-500/20 text-rose-300 font-bold !text-[10px]">বাতিল / REVOKED</span>
+        {% elif card.is_released %}
+        <span class="chip border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 font-bold !text-[10px]">SENT TO STUDENT &amp; CHAIRMAN</span>
+        {% endif %}
+      </div>
+      <p class="text-[12px] text-slate-400">
+        {{ card.student.dept_name_bn }} &bull; {{ card.deadline.exam_title_bn }}
+      </p>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    {% if not card.is_released and not card.is_revoked %}
+    <form method="post" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="release_single">
+      <input type="hidden" name="card_id" value="{{ card.pk }}">
+      <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 text-[12.5px] font-bold shadow transition">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        <span>Send to Student &amp; Chairman</span>
+      </button>
+    </form>
+    {% endif %}
+
+    {% if not card.is_revoked %}
+    <button type="button" onclick="openRevokeModal('{{ card.pk }}', '{{ card.serial_no }}', '{{ card.student.user.display_name|escapejs }}')"
+            class="rounded-xl border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 px-3.5 py-2 text-[12.5px] font-bold transition">
+      Revoke / Cancel Card
+    </button>
+    {% else %}
+    <form method="post" class="inline">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="restore">
+      <input type="hidden" name="card_id" value="{{ card.pk }}">
+      <button type="submit" class="rounded-xl border border-blue-500/40 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-[12.5px] font-bold transition">
+        Restore / Un-revoke Card
+      </button>
+    </form>
+    {% endif %}
+
+    <button onclick="window.print()" class="btn-gold !py-2 !px-4 !text-[13px] shadow-sm">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print Card
+    </button>
+  </div>
+</div>
+
+<!-- Embedded Authentic Admit Card Document -->
+{% include "adminpanel/_admit_card_document.html" with card=card courses=courses %}
+
+{% else %}
+<div class="card p-12 text-center print-hide">
+  <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-slate-800 text-slate-400">
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10h5M13 14h3"/></svg>
+  </div>
+  <h3 class="mt-4 font-display text-[16px] font-bold text-white">No Admit Card Selected</h3>
+  <p class="mx-auto mt-1 max-w-md text-[13px] text-slate-400">
+    Generate admit cards from active examination deadlines or select a student from the directory to preview, print, or revoke their card.
+  </p>
+</div>
+{% endif %}
+
+<!-- Revoke Admit Card Modal -->
+<div id="revokeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+  <div class="w-full max-w-md rounded-3xl border border-rose-500/40 bg-[#0d1627] p-6 shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-slate-800 pb-4 mb-4">
+      <span class="grid h-10 w-10 place-items-center rounded-2xl bg-rose-500/20 text-rose-400">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+      <div>
+        <h3 class="font-display text-base font-bold text-white">প্রবেশপত্র বাতিল / প্রত্যাহার (Revoke)</h3>
+        <p class="text-[11.5px] text-rose-300" id="revokeTargetText">Card: AC-001</p>
+      </div>
+    </div>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="revoke">
+      <input type="hidden" name="card_id" id="revokeCardId" value="">
+
+      <div>
+        <label class="block text-[11.5px] font-bold uppercase text-slate-300 mb-1.5">বাতিল করার সুনির্দিষ্ট কারণ লিখুন:</label>
+        <textarea name="reason" rows="3" required placeholder="যেমন: পরীক্ষায় অসদুপায় অবলম্বন / ফি সংক্রান্ত অনিয়ম / তথ্যে ভুল..."
+                  class="w-full rounded-2xl border border-slate-700 bg-slate-900/90 p-3 text-[13px] text-white outline-none focus:border-rose-500"></textarea>
+      </div>
+
+      <p class="text-[11.5px] text-slate-400 bg-rose-500/10 border border-rose-500/20 rounded-xl p-2.5">
+        সতর্কতা: প্রবেশপত্র বাতিল করা হলে শিক্ষার্থী ও চেয়ারম্যান উভয় প্যানেলে লাল সতর্কতা ও বাতিল ওয়াটারমার্ক দৃশ্যমান হবে।
+      </p>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="closeRevokeModal()" class="btn-ghost !py-2 !px-4 text-[12.5px]">বাতিল করুন</button>
+        <button type="submit" class="rounded-xl bg-rose-600 hover:bg-rose-500 px-5 py-2 text-[12.5px] font-bold text-white shadow-lg shadow-rose-600/30 transition">
+          স্থগিত / বাতিল নিশ্চিত করুন
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openRevokeModal(cardId, serialNo, studentName) {
+  document.getElementById('revokeCardId').value = cardId;
+  document.getElementById('revokeTargetText').textContent = studentName + ' (' + serialNo + ')';
+  document.getElementById('revokeModal').classList.remove('hidden');
+}
+function closeRevokeModal() {
+  document.getElementById('revokeModal').classList.add('hidden');
+}
+</script>
 {% endblock %}

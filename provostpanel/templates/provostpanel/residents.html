@@ -1,0 +1,166 @@
+{% extends "provostpanel/base.html" %}
+{% block title %}Hall Residents Directory &middot; হল প্রাধ্যক্ষ প্যানেল{% endblock %}
+
+{% block content %}
+<!-- Page Header (Calm Dark Navy with Normal Light Effect like Chairman Panel) -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-0.5 text-[11px] font-bold">
+        {{ hall.name|default:"বঙ্গবন্ধু শেখ মুজিবুর রহমান হল" }}
+      </span>
+    </div>
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2 flex items-center gap-2.5">
+      <span>হল শিক্ষার্থী ও আবাসিক ডিরেক্টরি</span>
+    </h1>
+    <p class="text-[13px] text-slate-400 mt-1">
+      হলে বরাদ্দকৃত আবাসিক শিক্ষার্থী এবং সংযুক্ত অনাবাসিক শিক্ষার্থীদের পূর্ণাঙ্গ তথ্য ও দেনা-পাওনা বিবরণ
+    </p>
+  </div>
+</div>
+
+<!-- Filters and Search Card (Calm Dark Navy Card) -->
+<div class="mb-6 rounded-3xl border border-slate-800 bg-[#0a1226] p-5 sm:p-6 shadow-md">
+  <form method="get" class="space-y-4">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <!-- Search Input -->
+      <div class="sm:col-span-2 relative">
+        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">অনুসন্ধান করুন:</label>
+        <div class="relative">
+          <input type="text" name="q" value="{{ query }}"
+                 placeholder="শিক্ষার্থী আইডি, নাম, রুম নম্বর বা মোবাইল..."
+                 class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 py-2.5 pl-10 pr-4 text-[13px] text-white placeholder-slate-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+          <svg class="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+      </div>
+
+      <!-- Allotment Type Filter -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">আবাসিক স্ট্যাটাস:</label>
+        <select name="allotment" class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 py-2.5 px-3.5 text-[13px] text-white outline-none focus:border-blue-500">
+          <option value="">সকল স্ট্যাটাস (All)</option>
+          {% for a_val, a_label in allotment_types %}
+          <option value="{{ a_val }}" {% if allotment_filter == a_val %}selected{% endif %}>{{ a_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Year Filter -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">শিক্ষাবর্ষ (Year):</label>
+        <select name="year" class="w-full rounded-2xl border border-slate-800 bg-slate-900/90 py-2.5 px-3.5 text-[13px] text-white outline-none focus:border-blue-500">
+          <option value="">সকল বর্ষ (All Years)</option>
+          {% for y_val, y_label in years %}
+          <option value="{{ y_val }}" {% if year_filter == y_val|stringformat:"s" %}selected{% endif %}>{{ y_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-slate-800 pt-3">
+      <div class="flex items-center gap-2">
+        <span class="text-[12px] text-slate-400">মোট শিক্ষার্থী: <strong class="text-white">{{ total_count }}</strong> জন</span>
+      </div>
+      <div class="flex items-center gap-2">
+        {% if query or allotment_filter or year_filter or dues_filter %}
+        <a href="{% url 'provostpanel:residents' %}" class="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-[12px] font-semibold text-slate-300 hover:bg-slate-800">
+          রিসেট
+        </a>
+        {% endif %}
+        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2 text-[13px] font-bold text-white transition active:scale-95 shadow-md">
+          ফিল্টার প্রয়োগ
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Residents Directory Table Card -->
+<div class="rounded-3xl border border-slate-800 bg-[#0a1226] shadow-md overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[13px]">
+      <thead class="bg-[#060a14] text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800 font-bold">
+        <tr>
+          <th class="py-3.5 px-5">Student ID &amp; Reg</th>
+          <th class="py-3.5 px-5">শিক্ষার্থীর নাম</th>
+          <th class="py-3.5 px-5">বিভাগ ও শিক্ষাবর্ষ</th>
+          <th class="py-3.5 px-5">কক্ষ ও সিট</th>
+          <th class="py-3.5 px-5">আবাসন ধরন</th>
+          <th class="py-3.5 px-5">হল দেনা-পাওনা</th>
+          <th class="py-3.5 px-5 text-right">পদক্ষেপ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800/60">
+        {% for r in residents %}
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-4 px-5">
+            <span class="font-mono font-extrabold text-sky-400 block text-[13.5px]">{{ r.student.student_id }}</span>
+            <span class="text-[11px] text-slate-400 font-mono">Reg: {{ r.student.registration_no }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-bold text-white block text-[14px]">{{ r.student.name_bn|default:r.student.user.display_name }}</span>
+            <span class="text-[11.5px] text-slate-400 uppercase font-mono">{{ r.student.user.display_name }}</span>
+            <span class="text-[11px] text-slate-400 block">{{ r.student.contact_no }}</span>
+          </td>
+
+          <td class="py-4 px-5">
+            <span class="font-semibold text-slate-200 block">{{ r.student.program.department.name }}</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300 border border-slate-700/60 mt-1">
+              {{ r.student.level }} বর্ষ / {{ r.student.semester }} সেমিস্টার
+            </span>
+          </td>
+
+          <td class="py-4 px-5">
+            {% if r.room_no %}
+            <span class="font-mono font-extrabold text-white text-[14px] block">কক্ষ: {{ r.room_no }}</span>
+            <span class="text-[11px] text-slate-400">সিট: {{ r.seat_no|default:"A" }}</span>
+            {% else %}
+            <span class="text-slate-500 italic text-[12px]">বরাদ্দ নেই (সংযুক্ত)</span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5">
+            {% if r.allotment_type == 'RESIDENTIAL' %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+              &check; আবাসিক
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+              অনাবাসিক (সংযুক্ত)
+            </span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5">
+            {% if r.dues_amount > 0 %}
+            <span class="inline-flex items-center gap-1 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-1 text-[11.5px] font-bold font-mono">
+              বকেয়া: ৳{{ r.dues_amount }}
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-1 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold">
+              &check; কোনো দেনা নেই
+            </span>
+            {% endif %}
+          </td>
+
+          <td class="py-4 px-5 text-right">
+            <a href="{% url 'provostpanel:resident_detail' r.pk %}"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 text-[12px] font-bold transition active:scale-95 shadow-md">
+              <span>বিস্তারিত ও বিবরণ</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="p-12 text-center text-slate-400">
+            নির্বাচিত ফিল্টারের সাথে মিলে এমন কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

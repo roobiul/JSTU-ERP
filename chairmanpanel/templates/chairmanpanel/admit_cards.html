@@ -1,0 +1,104 @@
+{% extends "chairmanpanel/base.html" %}
+{% block title %}Department Student Admit Cards &middot; বিভাগীয় চেয়ারম্যান প্যানেল{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-3">
+      <span>বিভাগীয় শিক্ষার্থীদের অফিসিয়াল প্রবেশপত্র</span>
+      <span class="rounded-full bg-blue-500/20 text-blue-300 text-[11px] px-3 py-0.5 border border-blue-500/30 font-bold uppercase tracking-wider">
+        Admit Cards
+      </span>
+    </h1>
+    <p class="text-[13px] text-slate-300 mt-1">
+      পরীক্ষা নিয়ন্ত্রণ দপ্তর কর্তৃক প্রকাশিত ও প্রেরিত শিক্ষার্থীদের প্রবেশপত্রসমূহ (অফিসিয়াল কপি ও প্রিন্ট)।
+    </p>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1 text-[12px] font-bold text-emerald-300">
+      মোট ইস্যুকৃত: {{ total_issued }} টি
+    </span>
+    {% if total_revoked > 0 %}
+    <span class="rounded-full bg-rose-500/15 border border-rose-500/30 px-3.5 py-1 text-[12px] font-bold text-rose-300">
+      বাতিলকৃত: {{ total_revoked }} টি
+    </span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Left: Cards Directory & Search (4 cols) -->
+  <div class="lg:col-span-4 space-y-4">
+    <div class="rounded-3xl border border-blue-900/50 bg-[#091124] p-5 shadow-xl">
+      <form method="get" class="mb-4">
+        <div class="relative">
+          <input type="text" name="q" value="{{ query }}" placeholder="শিক্ষার্থী আইডি বা নাম দিয়ে খুঁজুন..."
+                 class="w-full rounded-2xl border border-blue-900/60 bg-[#070e1c] py-2.5 pl-10 pr-4 text-[12.5px] text-white outline-none focus:border-blue-500">
+          <svg class="absolute left-3.5 top-3 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+      </form>
+
+      <div class="space-y-2 max-h-[600px] overflow-y-auto pr-1">
+        {% for c in cards %}
+        <a href="?card={{ c.pk }}{% if query %}&q={{ query }}{% endif %}"
+           class="block rounded-2xl border p-3.5 transition {% if card and card.pk == c.pk %}border-blue-400 bg-blue-600/20 text-white shadow-lg{% else %}border-blue-900/30 bg-[#070e1c]/60 hover:bg-white/[0.04] text-slate-300{% endif %}">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] font-bold {% if card and card.pk == c.pk %}text-blue-300{% else %}text-sky-400{% endif %}">
+              {{ c.student.student_id }}
+            </span>
+            {% if c.is_revoked %}
+            <span class="rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.2 text-[10px] font-bold">বাতিল</span>
+            {% else %}
+            <span class="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.2 text-[10px] font-bold">সক্রিয়</span>
+            {% endif %}
+          </div>
+          <p class="font-bold text-[13px] text-white mt-1 truncate">{{ c.student.user.display_name }}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate">{{ c.deadline.exam_title }}</p>
+        </a>
+        {% empty %}
+        <div class="text-center py-8 text-slate-400">
+          <p class="text-[13px]">কোন প্রবেশপত্র পাওয়া যায়নি</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Official Document Preview & Print (8 cols) -->
+  <div class="lg:col-span-8">
+    {% if card %}
+    <div class="rounded-3xl border border-blue-900/50 bg-[#091124] p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between border-b border-blue-900/40 pb-4 mb-5 gap-3">
+        <div>
+          <span class="font-mono text-xs text-blue-300 font-bold">সিরিয়াল: {{ card.serial_no }}</span>
+          <h2 class="font-display text-lg font-bold text-white mt-0.5">{{ card.student.user.display_name }} ({{ card.student.student_id }})</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          {% if card.is_revoked %}
+          <div class="rounded-xl bg-rose-500/20 border border-rose-500/40 px-3 py-1.5 text-[12px] font-bold text-rose-300">
+            &bull; পরীক্ষা নিয়ন্ত্রণ দপ্তর কর্তৃক বাতিল (কারণ: {{ card.revoked_reason|default:"বাতিলকৃত" }})
+          </div>
+          {% endif %}
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 text-[12.5px] font-bold shadow-md transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>প্রিন্ট করুন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Authentic Admit Card Embed -->
+      <div class="p-2 sm:p-4 rounded-2xl bg-slate-950/80 border border-slate-800 overflow-x-auto">
+        {% include "adminpanel/_admit_card_document.html" with card=card courses=courses %}
+      </div>
+    </div>
+    {% else %}
+    <div class="rounded-3xl border border-blue-900/50 bg-[#091124] p-12 text-center text-slate-400">
+      <p class="text-lg font-bold text-white">কোন প্রবেশপত্র নির্বাচিত নেই</p>
+      <p class="text-[13px] text-slate-400 mt-1">বামপাশের তালিকা থেকে শিক্ষার্থী নির্বাচন করুন।</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

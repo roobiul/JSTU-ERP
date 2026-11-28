@@ -1,19 +1,19 @@
 {% extends "studentpanel/base.html" %}
 {% block title %}Exam result{% endblock %}
 {% block content %}
-<div class="mb-6"><h1 class="page-title">Exam result search</h1>
-  <p class="page-sub">Published semester results and your running grade point average.</p></div>
+<div class="mb-6"><h1 class="page-title text-white">Exam result search</h1>
+  <p class="page-sub text-slate-400">Published semester results and your running grade point average.</p></div>
 
 <div class="mb-5 grid gap-4 sm:grid-cols-3">
-  <div class="stat"><span class="stat-ico bg-brand-100 text-brand-700">
+  <div class="stat"><span class="stat-ico bg-emerald-500/20 text-emerald-400">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-    <div><p class="text-[12px] text-slate-500">Semester GPA</p><p class="font-display text-lg font-extrabold text-slate-800">{{ gpa }}</p></div></div>
-  <div class="stat"><span class="stat-ico bg-indigo-100 text-indigo-700">
+    <div><p class="text-[12px] text-slate-400">Semester GPA</p><p class="font-display text-2xl font-extrabold text-white">{{ gpa|default:"0.00" }}</p></div></div>
+  <div class="stat"><span class="stat-ico bg-sky-500/20 text-sky-400">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg></span>
-    <div><p class="text-[12px] text-slate-500">CGPA</p><p class="font-display text-lg font-extrabold text-slate-800">{{ cgpa }}</p></div></div>
-  <div class="stat"><span class="stat-ico bg-amber-100 text-amber-700">
+    <div><p class="text-[12px] text-slate-400">CGPA</p><p class="font-display text-2xl font-extrabold text-white">{{ cgpa|default:"0.00" }}</p></div></div>
+  <div class="stat"><span class="stat-ico bg-amber-500/20 text-amber-400">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg></span>
-    <div><p class="text-[12px] text-slate-500">Credits shown</p><p class="font-display text-lg font-extrabold text-slate-800">{{ credits }}</p></div></div>
+    <div><p class="text-[12px] text-slate-400">Credits shown</p><p class="font-display text-2xl font-extrabold text-white">{{ credits }}</p></div></div>
 </div>
 
 <form method="get" class="card mb-5 flex flex-wrap items-end gap-4 p-5">
@@ -31,7 +31,7 @@
 </form>
 
 <section class="card overflow-hidden">
-  <div class="card-head"><h2 class="card-title">Published results</h2>
+  <div class="card-head"><h2 class="card-title text-white">Published results</h2>
     <span class="text-[12px] text-slate-400">Grading on the 4.00 scale</span></div>
   <div class="overflow-x-auto">
     <table class="tbl">
@@ -39,13 +39,15 @@
       <tbody>
         {% for r in rows %}
         <tr>
-          <td class="font-mono font-semibold text-slate-800">{{ r.enrollment.offer.course.course_code }}</td>
-          <td>{{ r.enrollment.offer.course.title }}</td>
-          <td>{{ r.enrollment.offer.course.credit }}</td>
-          <td>{{ r.attendance_marks }}</td><td>{{ r.ct_marks }}</td><td>{{ r.final_marks }}</td>
-          <td class="font-semibold text-slate-800">{{ r.total }}</td>
-          <td><span class="chip {% if r.grade == 'F' %}bg-rose-100 text-rose-700{% else %}bg-emerald-100 text-emerald-700{% endif %}">{{ r.grade }}</span></td>
-          <td class="font-semibold text-slate-800">{{ r.gpa }}</td>
+          <td class="font-mono font-semibold text-white">{{ r.enrollment.offer.course.course_code }}</td>
+          <td class="text-slate-200">{{ r.enrollment.offer.course.title }}</td>
+          <td class="text-slate-300">{{ r.enrollment.offer.course.credit }}</td>
+          <td class="text-slate-300">{{ r.attendance_marks }}</td>
+          <td class="text-slate-300">{{ r.ct_marks }}</td>
+          <td class="text-slate-300">{{ r.final_marks }}</td>
+          <td class="font-semibold text-white">{{ r.total }}</td>
+          <td><span class="chip {% if r.grade == 'F' %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% else %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% endif %} font-bold">{{ r.grade }}</span></td>
+          <td class="font-semibold text-emerald-400">{{ r.gpa }}</td>
         </tr>
         {% empty %}<tr><td colspan="9" class="empty">No results published for this selection yet.</td></tr>{% endfor %}
       </tbody>

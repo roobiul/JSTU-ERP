@@ -29,8 +29,8 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Teacher)
 class TeacherAdmin(admin.ModelAdmin):
-    list_display = ("employee_id", "user", "department", "designation", "joining_date")
-    list_filter = ("designation", "department")
+    list_display = ("employee_id", "user", "department", "designation", "is_chairman", "joining_date")
+    list_filter = ("is_chairman", "designation", "department")
     search_fields = ("employee_id", "user__first_name", "user__email")
     raw_id_fields = ("user",)
 

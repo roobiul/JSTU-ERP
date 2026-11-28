@@ -18,6 +18,8 @@ from django.utils import timezone
 class Role(models.TextChoices):
     STUDENT = "STUDENT", "Student"
     TEACHER = "TEACHER", "Course Teacher"
+    CHAIRMAN = "CHAIRMAN", "Department Chairman"
+    PROVOST = "PROVOST", "Hall Provost"
     ADMIN = "ADMIN", "Admin / Registrar"
 
 
@@ -75,6 +77,8 @@ class User(AbstractUser):
         return {
             Role.STUDENT: "Student Panel",
             Role.TEACHER: "Teacher Panel",
+            Role.CHAIRMAN: "Chairman Panel",
+            Role.PROVOST: "Provost Panel",
             Role.ADMIN: "Admin / Registrar Panel",
         }.get(self.role, "Portal")
 
@@ -167,6 +171,7 @@ class AuditLog(models.Model):
         LOGOUT = "LOGOUT", "Signed out"
         CREATE = "CREATE", "Record created"
         UPDATE = "UPDATE", "Record updated"
+        DELETE = "DELETE", "Record deleted"
         APPROVE = "APPROVE", "Request approved"
         REJECT = "REJECT", "Request rejected"
         PUBLISH = "PUBLISH", "Content published"

@@ -1,76 +1,155 @@
 {% extends "adminpanel/base.html" %}
 {% block title %}Form fill-up management{% endblock %}
 {% block content %}
-<div class="mb-6"><h1 class="page-title">Form fill-up management</h1>
-  <p class="page-sub">Hold, release and approve applications as they move through the workflow.</p></div>
+<div class="mb-6">
+  <h1 class="page-title text-white">Semester Exam Form Fill-up &amp; Clearances</h1>
+  <p class="page-sub text-slate-400">Multi-tier institutional clearance: Payment &rarr; Hall Provost &rarr; Department Chairman &rarr; Admit Card Generation.</p>
+</div>
 
 <div class="mb-5 grid gap-4 sm:grid-cols-3 xl:grid-cols-7">
-  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-slate-900">{{ counts.active }}</p><p class="text-[11.5px] text-slate-500">Active</p></div>
-  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-amber-600">{{ counts.pending }}</p><p class="text-[11.5px] text-slate-500">Pending semester</p></div>
-  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-sky-600">{{ counts.accounts }}</p><p class="text-[11.5px] text-slate-500">Accounts seen</p></div>
-  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-emerald-600">{{ counts.approved }}</p><p class="text-[11.5px] text-slate-500">Approved</p></div>
-  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-violet-600">{{ counts.final }}</p><p class="text-[11.5px] text-slate-500">Final approval</p></div>
-  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-rose-600">{{ counts.held }}</p><p class="text-[11.5px] text-slate-500">Held</p></div>
-  <div class="card px-4 py-3 ring-1 ring-amber-200"><p class="font-display text-lg font-extrabold text-amber-600">{{ counts.receipts }}</p><p class="text-[11.5px] text-slate-500">Receipts to verify</p></div>
+  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-white">{{ counts.active }}</p><p class="text-[11.5px] text-slate-400">Total Applications</p></div>
+  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-amber-400">{{ counts.pending }}</p><p class="text-[11.5px] text-slate-400">Pending</p></div>
+  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-sky-400">{{ counts.accounts }}</p><p class="text-[11.5px] text-slate-400">Payment Checked</p></div>
+  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-emerald-400">{{ counts.approved }}</p><p class="text-[11.5px] text-slate-400">Fully Approved</p></div>
+  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-violet-400">{{ counts.final }}</p><p class="text-[11.5px] text-slate-400">Admit Card Issued</p></div>
+  <div class="card px-4 py-3"><p class="font-display text-lg font-extrabold text-rose-400">{{ counts.held }}</p><p class="text-[11.5px] text-slate-400">Held / Issues</p></div>
+  <div class="card px-4 py-3 border border-amber-500/30 bg-amber-500/10"><p class="font-display text-lg font-extrabold text-amber-400">{{ counts.receipts }}</p><p class="text-[11.5px] text-amber-300">Bank Slips to Check</p></div>
 </div>
 
 <div class="mb-5 flex flex-wrap gap-2">
-  <a href="{% url 'adminpanel:fillup' %}" class="chip px-4 py-2 {% if not state %}bg-ink-800 text-white{% else %}bg-white text-slate-500 ring-1 ring-slate-200{% endif %}">All</a>
+  <a href="{% url 'adminpanel:fillup' %}" class="chip px-4 py-2 {% if not state %}bg-amber-500 text-slate-950 font-bold{% else %}bg-slate-900 text-slate-300 border border-slate-800{% endif %}">All</a>
   {% for v, l in states %}
-  <a href="?state={{ v }}" class="chip px-4 py-2 {% if state == v %}bg-ink-800 text-white{% else %}bg-white text-slate-500 ring-1 ring-slate-200{% endif %}">{{ l }}</a>
+  <a href="?state={{ v }}" class="chip px-4 py-2 {% if state == v %}bg-amber-500 text-slate-950 font-bold{% else %}bg-slate-900 text-slate-300 border border-slate-800{% endif %}">{{ l }}</a>
   {% endfor %}
 </div>
 
 <section class="card overflow-hidden">
-  <div class="card-head"><h2 class="card-title">Applications</h2><span class="text-[12px] text-slate-400">{{ rows|length }} record(s)</span></div>
+  <div class="card-head flex items-center justify-between">
+    <div>
+      <h2 class="card-title text-white">Exam Form Applications</h2>
+      <span class="text-[12px] text-slate-400">{{ rows|length }} record(s)</span>
+    </div>
+    <a href="{% url 'adminpanel:admit_cards' %}" class="btn-gold !py-1.5 !px-3 !text-[12px]">
+      Admit Cards Hub &rarr;
+    </a>
+  </div>
   <div class="overflow-x-auto">
     <table class="tbl">
-      <thead><tr><th>Invoice</th><th>Student</th><th>Examination</th><th>Amount</th><th>Payment</th><th>Receipt</th><th>Approval</th><th>Move to</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Invoice &amp; Student</th>
+          <th>Examination</th>
+          <th>Fee &amp; Payment</th>
+          <th>Hall Provost Clearance</th>
+          <th>Chairman Approval</th>
+          <th>Workflow Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
       <tbody>
         {% for f in rows %}
         <tr>
-          <td class="font-mono font-semibold text-slate-800">{{ f.invoice_no }}{% if f.is_late %}<span class="ml-1 chip bg-amber-100 text-amber-700">Late</span>{% endif %}</td>
-          <td>{{ f.student.user.display_name }}<span class="block font-mono text-[11.5px] text-slate-400">{{ f.student.student_id }}</span></td>
-          <td>{{ f.deadline.exam_title }}</td>
-          <td>BDT {{ f.amount }}</td>
-          <td><span class="chip {% if f.payment_status == 'PAID' %}bg-emerald-100 text-emerald-700{% else %}bg-rose-100 text-rose-700{% endif %}">{{ f.get_payment_status_display }}</span></td>
           <td>
+            <div class="min-w-0">
+              <span class="font-mono font-semibold text-sky-400 text-[12px]">{{ f.invoice_no }}</span>
+              {% if f.is_late %}<span class="ml-1 chip bg-amber-500/20 text-amber-300 !text-[9.5px]">Late</span>{% endif %}
+              <p class="font-bold text-white text-[13px] mt-0.5">{{ f.student.user.display_name }}</p>
+              <p class="font-mono text-[11px] text-slate-400">{{ f.student.student_id }} &bull; {{ f.student.program.department.code }}</p>
+            </div>
+          </td>
+          <td>
+            <p class="text-white font-medium text-[12.5px]">{{ f.deadline.exam_title }}</p>
+            <p class="text-[11px] text-slate-400">Yr {{ f.student.level }}, Sem {{ f.student.semester }}</p>
+          </td>
+          <td>
+            <span class="font-bold text-emerald-400 text-[12.5px]">BDT {{ f.amount }}</span>
+            <span class="block chip mt-1 {% if f.payment_status == 'PAID' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% else %}bg-rose-500/20 text-rose-300 border border-rose-500/30{% endif %} !text-[10px]">
+              {{ f.get_payment_status_display }}
+            </span>
             {% with p=f.payments.all|first %}
             {% if p and p.receipt %}
-            <a href="{{ p.receipt.url }}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-brand-600 hover:underline">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
-              View slip</a>
-            <span class="ml-1 chip {% if p.status == 'VERIFIED' %}bg-emerald-100 text-emerald-700{% elif p.status == 'FAILED' %}bg-rose-100 text-rose-700{% else %}bg-amber-100 text-amber-700{% endif %}">{{ p.get_status_display }}</span>
-            {% if p.transaction_id %}<span class="block font-mono text-[11px] text-slate-400">{{ p.transaction_id }}</span>{% endif %}
-            {% if p.status == 'PENDING' %}
-            <form method="post" class="mt-2 flex flex-wrap items-center gap-1.5">{% csrf_token %}
-              <input type="hidden" name="fillup" value="{{ f.pk }}">
-              <input name="remarks" class="input w-40 py-1 text-[11.5px]" maxlength="200"
-                     placeholder="Reason, if rejecting">
-              <button name="action" value="verify_payment"
-                      class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11.5px] font-bold text-white transition hover:bg-emerald-700">Verify</button>
-              <button name="action" value="reject_payment"
-                      class="rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-[11.5px] font-bold text-rose-600 transition hover:bg-rose-50">Reject</button>
-            </form>
-            {% elif p.status == 'FAILED' and p.remarks %}
-            <span class="block max-w-[16rem] text-[11px] leading-relaxed text-rose-600">{{ p.remarks }}</span>
+            <div class="mt-1">
+              <a href="{{ p.receipt.url }}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-400 hover:underline">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+                View Slip
+              </a>
+              {% if p.status == 'PENDING' %}
+              <form method="post" class="mt-1 flex items-center gap-1">{% csrf_token %}
+                <input type="hidden" name="fillup" value="{{ f.pk }}">
+                <button name="action" value="verify_payment"
+                        class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-emerald-500">Verify</button>
+                <button name="action" value="reject_payment"
+                        class="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold text-rose-300 hover:bg-rose-500/20">Reject</button>
+              </form>
+              {% endif %}
+            </div>
             {% endif %}
-            {% else %}<span class="text-slate-300">&mdash;</span>{% endif %}
             {% endwith %}
           </td>
-          <td><span class="chip bg-{{ f.state_tone }}-100 text-{{ f.state_tone }}-700">{{ f.get_approval_status_display }}</span></td>
           <td>
-            <form method="post" class="flex items-center gap-2">{% csrf_token %}
-              <input type="hidden" name="fillup" value="{{ f.pk }}">
-              <select name="action" class="input w-44 py-1.5 text-[12.5px]">
-                {% for v, l in states %}<option value="{{ v }}" {% if f.approval_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
-              </select>
-              <button class="btn px-3 py-1.5 text-[12.5px]">Apply</button>
-            </form>
+            {% if f.provost_status == 'APPROVED' %}
+            <div class="flex items-center gap-1 text-emerald-400 text-[11.5px] font-bold">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Signed &amp; Approved</span>
+            </div>
+            <span class="block text-[10px] text-slate-400">{{ f.provost_cleared_at|date:"d M, h:i A" }}</span>
+            {% elif f.provost_status == 'HELD' %}
+            <span class="chip bg-rose-500/20 text-rose-300 border border-rose-500/30 !text-[10px]">Held (Fee Dues)</span>
+            {% else %}
+            <span class="chip bg-amber-500/20 text-amber-300 border border-amber-500/30 !text-[10px]">Provost Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if f.chairman_status == 'APPROVED' %}
+            <div class="flex items-center gap-1 text-emerald-400 text-[11.5px] font-bold">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Signed &amp; Approved</span>
+            </div>
+            <span class="block text-[10px] text-slate-400">{{ f.chairman_cleared_at|date:"d M, h:i A" }}</span>
+            {% elif f.chairman_status == 'HELD' %}
+            <span class="chip bg-rose-500/20 text-rose-300 border border-rose-500/30 !text-[10px]">Held (Academic)</span>
+            {% else %}
+            <span class="chip bg-sky-500/20 text-sky-300 border border-sky-500/30 !text-[10px]">Chairman Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if f.has_all_signatures %}
+            <span class="chip bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold !text-[10.5px]">
+              Ready for Admit Card
+            </span>
+            {% else %}
+            <span class="chip bg-slate-800 text-slate-300 border border-slate-700 !text-[10.5px]">
+              {{ f.get_approval_status_display }}
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex items-center gap-1.5">
+              {% if f.has_all_signatures %}
+              <form method="post" class="inline" action="{% url 'adminpanel:admit_cards' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_single">
+                <input type="hidden" name="fillup_id" value="{{ f.pk }}">
+                <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 text-[11px] font-bold transition shadow">
+                  Generate Admit Card
+                </button>
+              </form>
+              {% else %}
+              <form method="post" class="flex items-center gap-1">{% csrf_token %}
+                <input type="hidden" name="fillup" value="{{ f.pk }}">
+                <select name="action" class="input !py-1 !px-2 text-[11.5px] max-w-[130px]">
+                  {% for v, l in states %}<option value="{{ v }}" {% if f.approval_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+                </select>
+                <button class="btn !py-1 !px-2 text-[11.5px]">Set</button>
+              </form>
+              {% endif %}
+            </div>
           </td>
         </tr>
-        {% empty %}<tr><td colspan="8" class="empty">No applications in this state.</td></tr>{% endfor %}
+        {% empty %}
+        <tr><td colspan="7" class="empty text-center py-8 text-slate-400">No applications in this state.</td></tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>

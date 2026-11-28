@@ -6,11 +6,11 @@ three places: first upload, replace, and retry after a rejection.
   <div>
     <label class="label" for="receipt">Bank payment slip</label>
     <label for="receipt"
-           class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-5 py-8 text-center transition hover:border-brand-300 hover:bg-brand-50/40">
-      <span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-brand-700 shadow-sm">
+           class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-700 bg-slate-900/60 px-5 py-8 text-center transition hover:border-emerald-500/60 hover:bg-slate-900">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400 shadow-sm">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       </span>
-      <span class="font-display text-[13.5px] font-bold text-slate-700">Choose a photo or PDF of the slip</span>
+      <span class="font-display text-[13.5px] font-bold text-white">Choose a photo or PDF of the slip</span>
       <span id="receiptName" class="text-[12px] text-slate-400">PNG, JPG, WEBP or PDF &middot; up to 5 MB</span>
     </label>
     <input id="receipt" name="receipt" type="file" class="sr-only"
@@ -33,8 +33,8 @@ three places: first upload, replace, and retry after a rejection.
     </div>
   </div>
 
-  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-    <p class="text-[11.5px] leading-relaxed text-slate-500">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+    <p class="text-[11.5px] leading-relaxed text-slate-400">
       Uploading marks this invoice paid. The Accounts Office verifies the slip before your form is approved.</p>
     <button class="btn" type="submit">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -43,12 +43,10 @@ three places: first upload, replace, and retry after a rejection.
 </form>
 
 <script>
-  // Name the picked file, so it is obvious something was actually attached.
   (function () {
     var input = document.getElementById('receipt'), label = document.getElementById('receiptName');
     if (input && label) input.addEventListener('change', function () {
-      label.textContent = input.files.length ? input.files[0].name
-                                             : 'PNG, JPG, WEBP or PDF · up to 5 MB';
+      label.textContent = input.files.length ? input.files[0].name : 'PNG, JPG, WEBP or PDF · up to 5 MB';
     });
   })();
 </script>

@@ -5,10 +5,15 @@
 <!-- ── Page header ───────────────────────────────────────────── -->
 <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="page-title">My profile</h1>
-    <p class="page-sub">Personal, academic and campus-service records held by the Registrar's Office.</p>
+    <h1 class="page-title text-white">My profile</h1>
+    <p class="page-sub text-slate-400">Personal, academic and campus-service records held by the Registrar's Office.</p>
   </div>
   <div class="flex flex-wrap gap-2">
+    <button type="button" onclick="openPhotoModal()"
+            class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-[13px] font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-95">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Change Profile Pic
+    </button>
     <a href="{% url 'studentpanel:id_card' %}" class="btn">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10h5M13 14h3M5.5 16c.7-1.4 1.7-2 3-2s2.3.6 3 2"/></svg>
       Digital ID card</a>
@@ -19,121 +24,164 @@
 </div>
 
 <!-- ── Identity banner ───────────────────────────────────────── -->
-<section class="card mb-5 overflow-hidden">
-  <div class="relative bg-gradient-to-br from-brand-900 via-brand-800 to-brand-600 px-5 py-6 sm:px-8 sm:py-7">
-    <span class="pointer-events-none absolute inset-0 opacity-[.16]"
-          style="background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:22px 22px"></span>
-    <span class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl"></span>
-    <span class="pointer-events-none absolute -bottom-24 left-24 h-48 w-48 rounded-full bg-brand-500/25 blur-3xl"></span>
+<section class="card mb-5 overflow-hidden border border-slate-800 shadow-2xl">
+  <div class="relative px-5 py-6 sm:px-8 sm:py-7"
+       style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.9) 50%, rgba(15, 23, 42, 0.95) 100%);">
+    <span class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl"></span>
+    <span class="pointer-events-none absolute -bottom-24 left-24 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl"></span>
 
     <div class="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
       <div class="min-w-0">
-        <p class="text-[10px] font-bold uppercase tracking-[.2em] text-brand-100/80">{{ student.program.department.faculty_name }}</p>
-        <p class="mt-0.5 text-[12.5px] font-semibold text-brand-50">{{ student.program.department.name }}</p>
+        <p class="text-[11px] font-extrabold uppercase tracking-[.25em] text-sky-400 drop-shadow-sm">{{ student.program.department.faculty_name }}</p>
+        <p class="mt-0.5 text-[14px] font-bold text-white drop-shadow-sm">{{ student.program.department.name }}</p>
 
-        <div class="mt-4 flex items-center gap-4">
-          <div class="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-white/90 bg-brand-100 shadow-xl">
-            {% if request.user.avatar_url %}<img src="{{ request.user.avatar_url }}" alt="" class="h-full w-full object-cover">
-            {% elif student.photo_url %}<img src="{{ student.photo_url }}" alt="" class="h-full w-full object-cover">
-            {% else %}<span class="font-display text-2xl font-extrabold text-brand-700">{{ request.user.initials }}</span>{% endif %}
+        <div class="mt-4 flex flex-wrap sm:flex-nowrap items-center gap-4">
+          <!-- Interactive Avatar Frame with hover overlay & camera button -->
+          <div class="relative group shrink-0">
+            <div class="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-slate-700 bg-slate-950 shadow-2xl">
+              {% if request.user.avatar_url %}
+                <img id="avatarPreviewMain" src="{{ request.user.avatar_url }}" alt="{{ request.user.display_name }}" class="h-full w-full object-cover">
+              {% elif student.photo_url %}
+                <img id="avatarPreviewMain" src="{{ student.photo_url }}" alt="{{ request.user.display_name }}" class="h-full w-full object-cover">
+              {% else %}
+                <span class="font-display text-3xl font-extrabold text-sky-400">{{ request.user.initials }}</span>
+              {% endif %}
+            </div>
+
+            <!-- Overlay button on hover -->
+            <button type="button" onclick="openPhotoModal()" title="Change profile picture"
+                    class="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-950/80 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 backdrop-blur-[2px] cursor-pointer">
+              <svg class="h-6 w-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span class="mt-1 text-[11px] font-bold text-white tracking-wide">Change</span>
+            </button>
+
+            <!-- Floating camera badge on bottom-right -->
+            <button type="button" onclick="openPhotoModal()" title="Change profile picture"
+                    class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-slate-900 bg-sky-500 text-slate-950 shadow-lg transition hover:scale-110 hover:bg-sky-400 cursor-pointer">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
           </div>
+
           <div class="min-w-0">
             <h2 class="truncate font-display text-xl font-extrabold tracking-tight text-white sm:text-[24px]">{{ request.user.display_name }}</h2>
-            {% if student.name_bn %}<p lang="bn" class="truncate text-[14px] font-medium text-brand-100">{{ student.name_bn }}</p>{% endif %}
-            <p class="mt-1 truncate text-[12.5px] text-brand-100/90">
-              <span class="font-semibold text-white">{{ student.program.name }}</span>
-              <span class="px-1 text-brand-200/60">&bull;</span>Reg. {{ student.registration_no }}</p>
+            {% if student.name_bn %}<p lang="bn" class="truncate text-[15px] font-bold text-sky-300 font-serif">{{ student.name_bn }}</p>{% endif %}
+            <p class="mt-1 truncate text-[13px] font-medium text-slate-200">
+              <span class="font-bold text-white">{{ student.program.name }}</span>
+              <span class="px-1 text-sky-400 font-bold">&bull;</span>
+              <span class="text-slate-300">Reg.</span> <strong class="font-mono text-sky-300 font-bold">{{ student.registration_no }}</strong>
+            </p>
+
+            <!-- Profile Picture Controls: Change & Remove Buttons -->
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openPhotoModal()"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1 text-[11.5px] font-bold text-white shadow-sm backdrop-blur-md transition hover:bg-slate-700 hover:border-slate-600 active:scale-95">
+                <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Change Profile Pic
+              </button>
+              {% if request.user.avatar_url or student.photo_url %}
+              <button type="button" onclick="confirmRemovePhoto()"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2.5 py-1 text-[11.5px] font-bold text-rose-200 shadow-sm backdrop-blur-md transition hover:bg-rose-500/30 active:scale-95">
+                <svg class="h-3.5 w-3.5 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Remove Photo
+              </button>
+              {% endif %}
+            </div>
           </div>
         </div>
 
         <div class="mt-4 flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold tracking-wide text-white ring-1 ring-inset ring-white/20">
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h7M15 9h2"/></svg>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-800/80 px-3.5 py-1 text-[11.5px] font-bold tracking-wide text-white border border-slate-700 shadow-sm">
+            <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h7M15 9h2"/></svg>
             {{ student.student_id }}</span>
-          <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold tracking-wide ring-1 ring-inset
-                       {% if student.status == 'ACTIVE' %}bg-emerald-400/15 text-emerald-100 ring-emerald-300/30
-                       {% elif student.status == 'GRADUATED' %}bg-sky-400/15 text-sky-100 ring-sky-300/30
-                       {% else %}bg-amber-400/15 text-amber-100 ring-amber-300/30{% endif %}">
-            <span class="h-1.5 w-1.5 rounded-full {% if student.status == 'ACTIVE' %}bg-emerald-300{% elif student.status == 'GRADUATED' %}bg-sky-300{% else %}bg-amber-300{% endif %}"></span>
+          <span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11.5px] font-bold tracking-wide border shadow-sm
+                       {% if student.status == 'ACTIVE' %}bg-emerald-500/20 text-emerald-300 border-emerald-400/40
+                       {% elif student.status == 'GRADUATED' %}bg-sky-500/20 text-sky-300 border-sky-400/40
+                       {% else %}bg-amber-500/20 text-amber-300 border-amber-400/40{% endif %}">
+            <span class="h-2 w-2 rounded-full {% if student.status == 'ACTIVE' %}bg-emerald-400 animate-pulse{% elif student.status == 'GRADUATED' %}bg-sky-400{% else %}bg-amber-400{% endif %}"></span>
             {{ student.get_status_display }}</span>
-          <span class="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-semibold text-brand-50 ring-1 ring-inset ring-white/20">
+          <span class="inline-flex items-center rounded-full bg-slate-800/80 px-3.5 py-1 text-[11.5px] font-bold text-white border border-slate-700 shadow-sm">
             {{ student.program.level_label }}</span>
         </div>
       </div>
 
-      <dl class="grid w-full grid-cols-3 gap-2 sm:w-auto sm:gap-3">
-        <div class="rounded-2xl bg-white/10 px-3 py-2.5 text-center ring-1 ring-inset ring-white/15 sm:px-5">
-          <dd class="font-display text-[17px] font-extrabold text-white sm:text-[19px]">{{ student.cgpa }}</dd>
-          <dt class="mt-0.5 text-[9.5px] font-bold uppercase tracking-[.12em] text-brand-100">CGPA</dt>
+      <dl class="grid w-full grid-cols-3 gap-2.5 sm:w-auto sm:gap-3.5">
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-center shadow-xl backdrop-blur-md transition hover:border-slate-700 sm:px-6">
+          <dd class="font-display text-[20px] font-black text-white sm:text-[22px]">{{ student.cgpa|default:"0.00" }}</dd>
+          <dt class="mt-1 text-[10px] font-extrabold uppercase tracking-[.15em] text-sky-400">CGPA</dt>
         </div>
-        <div class="rounded-2xl bg-white/10 px-3 py-2.5 text-center ring-1 ring-inset ring-white/15 sm:px-5">
-          <dd class="font-display text-[17px] font-extrabold text-white sm:text-[19px]">{{ student.level }}<span class="px-0.5 font-medium text-brand-200">/</span>{{ student.semester }}</dd>
-          <dt class="mt-0.5 text-[9.5px] font-bold uppercase tracking-[.12em] text-brand-100">Year / semester</dt>
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-center shadow-xl backdrop-blur-md transition hover:border-slate-700 sm:px-6">
+          <dd class="font-display text-[20px] font-black text-white sm:text-[22px]">{{ student.level }}<span class="px-0.5 font-bold text-sky-400">/</span>{{ student.semester }}</dd>
+          <dt class="mt-1 text-[10px] font-extrabold uppercase tracking-[.15em] text-sky-400">Year / semester</dt>
         </div>
-        <div class="rounded-2xl bg-white/10 px-3 py-2.5 text-center ring-1 ring-inset ring-white/15 sm:px-5">
-          <dd class="font-display text-[17px] font-extrabold text-white sm:text-[19px]">{{ student.session }}</dd>
-          <dt class="mt-0.5 text-[9.5px] font-bold uppercase tracking-[.12em] text-brand-100">Session</dt>
+        <div class="rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-center shadow-xl backdrop-blur-md transition hover:border-slate-700 sm:px-6">
+          <dd class="font-display text-[20px] font-black text-white sm:text-[22px]">{{ student.session }}</dd>
+          <dt class="mt-1 text-[10px] font-extrabold uppercase tracking-[.15em] text-sky-400">Session</dt>
         </div>
       </dl>
     </div>
   </div>
 
-  <!-- Contact strip: the details someone reading this page most often needs. -->
-  <div class="flex flex-wrap items-center gap-2 px-5 py-3.5 sm:px-8">
-    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[12px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/80">
-      <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
-      {{ student.university_email|default:request.user.email }}</span>
+  <!-- Contact strip (Colored Dark) -->
+  <div class="flex flex-wrap items-center gap-2 px-5 py-3.5 sm:px-8 bg-slate-900/80 border-t border-slate-800">
+    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800/80 px-2.5 py-1.5 text-[12px] font-medium text-slate-300 border border-slate-700/60">
+      <svg class="h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+      {{ student.university_email|default:request.user.email }}
+    </span>
     {% if student.contact_no %}
-    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[12px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/80">
-      <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5C4 4.7 4.7 4 5.5 4h2c.7 0 1.3.5 1.5 1.2l.7 2.6c.1.6-.1 1.2-.6 1.5l-1.3.9a12 12 0 0 0 5 5l.9-1.3c.3-.5.9-.7 1.5-.6l2.6.7c.7.2 1.2.8 1.2 1.5v2c0 .8-.7 1.5-1.5 1.5A14.5 14.5 0 0 1 4 5.5Z"/></svg>
-      {{ student.contact_no }}</span>{% endif %}
+    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800/80 px-2.5 py-1.5 text-[12px] font-medium text-slate-300 border border-slate-700/60">
+      <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5C4 4.7 4.7 4 5.5 4h2c.7 0 1.3.5 1.5 1.2l.7 2.6c.1.6-.1 1.2-.6 1.5l-1.3.9a12 12 0 0 0 5 5l.9-1.3c.3-.5.9-.7 1.5-.6l2.6.7c.7.2 1.2.8 1.2 1.5v2c0 .8-.7 1.5-1.5 1.5A14.5 14.5 0 0 1 4 5.5Z"/></svg>
+      {{ student.contact_no }}
+    </span>
+    {% endif %}
     {% if student.blood_group %}
-    <span class="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[12px] font-bold text-rose-600 ring-1 ring-inset ring-rose-100">
-      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.3 6 10.2A6 6 0 0 1 6 13.2C6 9.3 12 3 12 3Z"/></svg>
-      {{ student.blood_group }}</span>{% endif %}
+    <span class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-[12px] font-bold text-rose-300 border border-rose-500/30">
+      <svg class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.3 6 10.2A6 6 0 0 1 6 13.2C6 9.3 12 3 12 3Z"/></svg>
+      Blood Group: {{ student.blood_group }}
+    </span>
+    {% endif %}
   </div>
 </section>
 
 <div class="grid gap-5 lg:grid-cols-3">
 
   <!-- ── Left rail ───────────────────────────────────────────── -->
-  <!-- Sticky on wide screens: the detail column is far taller, so the meter
-       and shortcuts stay in view instead of scrolling away. -->
   <div class="space-y-5 lg:sticky lg:top-[88px] lg:self-start">
 
-    <!-- Completeness meter -->
+    <!-- Completeness meter (Colored Dark) -->
     {% with pct=student.profile_completeness gaps=student.profile_gaps exam=student.missing_form_details %}
     <section class="card">
-      <div class="card-head"><h2 class="card-title">Record completeness</h2>
-        <a href="{% url 'studentpanel:guardian' %}" class="card-link">Update</a></div>
+      <div class="card-head">
+        <h2 class="card-title text-white">Record completeness</h2>
+        <a href="{% url 'studentpanel:guardian' %}" class="card-link">Update</a>
+      </div>
       <div class="px-5 py-5">
         <div class="flex items-center gap-5">
           <div class="relative h-[88px] w-[88px] shrink-0">
             {% widthratio pct 100 214 as dash %}
             <svg viewBox="0 0 80 80" class="h-full w-full -rotate-90">
-              <circle cx="40" cy="40" r="34" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#1e293b" stroke-width="8"/>
               <circle cx="40" cy="40" r="34" fill="none" stroke-width="8" stroke-linecap="round"
-                      stroke="{% if pct < 50 %}#f59e0b{% elif gaps %}#22a355{% else %}#16803c{% endif %}"
+                      stroke="{% if pct < 50 %}#f59e0b{% elif gaps %}#10b981{% else %}#059669{% endif %}"
                       stroke-dasharray="{{ dash }} 214"/>
             </svg>
-            <span class="absolute inset-0 grid place-items-center font-display text-[17px] font-extrabold text-slate-800">{{ pct }}%</span>
+            <span class="absolute inset-0 grid place-items-center font-display text-[17px] font-extrabold text-white">{{ pct }}%</span>
           </div>
           <div class="min-w-0">
             {% if gaps %}
-            <p class="font-display text-[14px] font-bold text-slate-800">{{ gaps|length }} detail{{ gaps|length|pluralize }} missing</p>
-            <p class="mt-1 text-[12.5px] leading-relaxed text-slate-500">Fill these in to complete your record. Tap one to go straight to it.</p>
+            <p class="font-display text-[14px] font-bold text-white">{{ gaps|length }} detail{{ gaps|length|pluralize }} missing</p>
+            <p class="mt-1 text-[12.5px] leading-relaxed text-slate-400">Fill these in to complete your record. Tap one to go straight to it.</p>
             {% else %}
-            <p class="font-display text-[14px] font-bold text-slate-800">Record complete</p>
-            <p class="mt-1 text-[12.5px] leading-relaxed text-slate-500">Every detail you can supply yourself is on record.</p>
+            <p class="font-display text-[14px] font-bold text-emerald-400">Record complete</p>
+            <p class="mt-1 text-[12.5px] leading-relaxed text-slate-400">Every detail you can supply yourself is on record.</p>
             {% endif %}
           </div>
         </div>
 
         {% if gaps %}
-        <div class="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4">
+        <div class="mt-4 flex flex-wrap gap-1.5 border-t border-slate-800 pt-4">
           {% for gap in gaps %}
           <a href="{% if gap.page == 'bank' %}{% url 'studentpanel:bank' %}{% else %}{% url 'studentpanel:guardian' %}{% endif %}"
-             class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200/70 transition hover:bg-amber-100 hover:text-amber-800">
+             class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300 border border-amber-500/30 transition hover:bg-amber-500/25">
             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
             {{ gap.label }}</a>
           {% endfor %}
@@ -141,8 +189,8 @@
         {% endif %}
 
         {% if exam %}
-        <p class="mt-3 flex items-start gap-1.5 rounded-xl bg-rose-50 px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-rose-700">
-          <svg class="mt-px h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        <p class="mt-3 flex items-start gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-rose-300">
+          <svg class="mt-px h-3.5 w-3.5 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
           <span>{{ exam|length }} of these {{ exam|length|pluralize:"is,are" }} required before an examination form can be submitted.</span>
         </p>
         {% endif %}
@@ -150,180 +198,395 @@
     </section>
     {% endwith %}
 
-    <!-- Shortcuts -->
+    <!-- Shortcuts (Colored Dark) -->
     <section class="card">
-      <div class="card-head"><h2 class="card-title">Shortcuts</h2></div>
-      <div class="divide-y divide-slate-50">
-        <a href="{% url 'studentpanel:id_card' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-50/70">
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+      <div class="card-head"><h2 class="card-title text-white">Shortcuts</h2></div>
+      <div class="divide-y divide-slate-800">
+        <button type="button" onclick="openPhotoModal()" class="w-full group flex items-center gap-3 px-5 py-3.5 text-left transition hover:bg-slate-800/60">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-[13.5px] font-semibold text-slate-200 group-hover:text-emerald-400 transition">Change profile picture</span>
+            <span class="block text-[11.5px] text-slate-400">Upload or remove student photo</span>
+          </span>
+          <svg class="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+
+        <a href="{% url 'studentpanel:id_card' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-800/60">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10h5M13 14h3"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-700">Digital ID card</span>
+          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-200 group-hover:text-emerald-400 transition">Digital ID card</span>
             <span class="block text-[11.5px] text-slate-400">Print or show at the gate</span></span>
-          <svg class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+          <svg class="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
 
-        <a href="{% url 'studentpanel:guardian' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-50/70">
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700">
+        <a href="{% url 'studentpanel:guardian' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-800/60">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-500/20 text-sky-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-5.2 6.5-5.2s6.5 1.8 6.5 5.2M17 14.8c2.7.3 4.5 1.9 4.5 4.4"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-700">Guardian &amp; personal info</span>
+          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-200 group-hover:text-sky-400 transition">Guardian &amp; personal info</span>
             <span class="block text-[11.5px] text-slate-400">Edit the details on this page</span></span>
-          <svg class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+          <svg class="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
 
-        <a href="{% url 'studentpanel:bank' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-50/70">
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
+        <a href="{% url 'studentpanel:bank' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-800/60">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 4l9 5.5M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-700">Bank account</span>
+          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-200 group-hover:text-amber-400 transition">Bank account</span>
             <span class="block text-[11.5px] text-slate-400">Stipend &amp; scholarship payouts</span></span>
-          <svg class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+          <svg class="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
 
-        <a href="{% url 'studentpanel:network' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-50/70">
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-700">
+        <a href="{% url 'studentpanel:network' %}" class="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-800/60">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/20 text-violet-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-700">Internet &amp; network</span>
+          <span class="min-w-0 flex-1"><span class="block text-[13.5px] font-semibold text-slate-200 group-hover:text-violet-400 transition">Internet &amp; network</span>
             <span class="block text-[11.5px] text-slate-400">Campus Wi-Fi account</span></span>
-          <svg class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></a>
+          <svg class="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
       </div>
     </section>
   </div>
 
-  <!-- ── Detail column ───────────────────────────────────────── -->
+  <!-- ── Detail column (Colored Dark) ───────────────────────── -->
   <div class="space-y-5 lg:col-span-2">
 
+    <!-- Academic record -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title flex items-center gap-2">
-          <span class="grid h-7 w-7 place-items-center rounded-lg bg-brand-50 text-brand-700">
+        <h2 class="card-title flex items-center gap-2 text-white">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-emerald-500/20 text-emerald-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-5 9 5-9 5Z"/><path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5"/></svg></span>
           Academic record</h2>
         <span class="text-[11.5px] font-medium text-slate-400">Registrar-maintained</span>
       </div>
       <dl class="grid gap-3 px-5 py-5 sm:grid-cols-2">
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Program</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.program.name }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.program.name }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Department</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.program.department.name }} <span class="font-medium text-slate-400">({{ student.program.department.code }})</span></dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.program.department.name }} <span class="font-medium text-emerald-400">({{ student.program.department.code }})</span></dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Faculty</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.program.department.faculty_name }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.program.department.faculty_name }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Degree level</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.program.get_degree_level_display }} <span class="font-medium text-slate-400">&middot; {{ student.program.duration_years }} yr</span></dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.program.get_degree_level_display }} <span class="font-medium text-slate-400">&bull; {{ student.program.duration_years }} yr</span></dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Registration no.</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.registration_no }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 font-mono text-[13.5px] font-semibold text-emerald-300">{{ student.registration_no }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Student ID</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.student_id }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 font-mono text-[13.5px] font-bold text-white">{{ student.student_id }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Session</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.session }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-slate-200">{{ student.session }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Batch year</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.batch_year }}</dd></div>
+          <dd class="mt-1 text-[13.5px] font-semibold text-slate-200">{{ student.batch_year }}</dd></div>
       </dl>
     </section>
 
+    <!-- Personal information -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title flex items-center gap-2">
-          <span class="grid h-7 w-7 place-items-center rounded-lg bg-sky-50 text-sky-700">
+        <h2 class="card-title flex items-center gap-2 text-white">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-sky-500/20 text-sky-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
           Personal information</h2>
         <a href="{% url 'studentpanel:guardian' %}" class="card-link">Edit</a>
       </div>
       <dl class="grid gap-3 px-5 py-5 sm:grid-cols-2">
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Name (Bangla)</dt>
-          <dd lang="bn" class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.name_bn|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd lang="bn" class="mt-1 font-serif text-[13.5px] font-semibold text-white">{{ student.name_bn|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Religion</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.get_religion_display|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.get_religion_display|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Father's name</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.father_name|default:"—" }}</dd>
-          {% if student.father_name_bn %}<dd lang="bn" class="mt-0.5 text-[12.5px] text-slate-500">{{ student.father_name_bn }}</dd>{% endif %}</div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.father_name|default:"—" }}</dd>
+          {% if student.father_name_bn %}<dd lang="bn" class="mt-0.5 text-[12.5px] text-slate-400 font-serif">{{ student.father_name_bn }}</dd>{% endif %}</div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Mother's name</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.mother_name|default:"—" }}</dd>
-          {% if student.mother_name_bn %}<dd lang="bn" class="mt-0.5 text-[12.5px] text-slate-500">{{ student.mother_name_bn }}</dd>{% endif %}</div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.mother_name|default:"—" }}</dd>
+          {% if student.mother_name_bn %}<dd lang="bn" class="mt-0.5 text-[12.5px] text-slate-400 font-serif">{{ student.mother_name_bn }}</dd>{% endif %}</div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Date of birth</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.date_of_birth|date:"d M Y"|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.date_of_birth|date:"d M Y"|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Gender</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.gender|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.gender|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Blood group</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.blood_group|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 font-bold text-[13.5px] text-rose-400">{{ student.blood_group|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Contact no.</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.contact_no|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100 sm:col-span-2">
+          <dd class="mt-1 font-mono text-[13.5px] font-semibold text-slate-200">{{ student.contact_no|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 sm:col-span-2">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Present address</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.present_address|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100 sm:col-span-2">
+          <dd class="mt-1 text-[13.5px] font-medium text-slate-200">{{ student.present_address|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 sm:col-span-2">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Permanent address</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.permanent_address|default:"—" }}</dd></div>
+          <dd class="mt-1 text-[13.5px] font-medium text-slate-200">{{ student.permanent_address|default:"—" }}</dd></div>
       </dl>
     </section>
 
+    <!-- Guardian -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title flex items-center gap-2">
-          <span class="grid h-7 w-7 place-items-center rounded-lg bg-violet-50 text-violet-700">
+        <h2 class="card-title flex items-center gap-2 text-white">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-5.2 6.5-5.2s6.5 1.8 6.5 5.2M17 14.8c2.7.3 4.5 1.9 4.5 4.4"/></svg></span>
           Guardian</h2>
         <a href="{% url 'studentpanel:guardian' %}" class="card-link">Edit</a>
       </div>
       {% if student.guardian_name %}
       <dl class="grid gap-3 px-5 py-5 sm:grid-cols-2">
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Name</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.guardian_name }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.guardian_name }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Relation</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.guardian_relation|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.guardian_relation|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Contact no.</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.guardian_contact|default:"—" }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 font-mono text-[13.5px] font-semibold text-slate-200">{{ student.guardian_contact|default:"—" }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Occupation</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.guardian_occupation|default:"—" }}</dd></div>
+          <dd class="mt-1 text-[13.5px] font-semibold text-slate-200">{{ student.guardian_occupation|default:"—" }}</dd></div>
       </dl>
       {% else %}
-      <p class="empty">No guardian recorded yet.
-        <a href="{% url 'studentpanel:guardian' %}" class="font-semibold text-brand-600 hover:underline">Add one</a>.</p>
+      <div class="p-5 text-center text-slate-400">
+        <p>No guardian recorded yet.
+          <a href="{% url 'studentpanel:guardian' %}" class="font-semibold text-emerald-400 hover:underline">Add one</a>.
+        </p>
+      </div>
       {% endif %}
     </section>
 
+    <!-- Campus services -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title flex items-center gap-2">
-          <span class="grid h-7 w-7 place-items-center rounded-lg bg-amber-50 text-amber-700">
+        <h2 class="card-title flex items-center gap-2 text-white">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-amber-500/20 text-amber-400">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg></span>
           Campus services</h2>
       </div>
       <dl class="grid gap-3 px-5 py-5 sm:grid-cols-2">
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">University e-mail</dt>
-          <dd class="mt-1 break-all text-[13.5px] font-semibold text-slate-800">{{ student.university_email|default:request.user.email }}</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 break-all text-[13.5px] font-semibold text-emerald-300">{{ student.university_email|default:request.user.email }}</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Network account</dt>
-          <dd class="mt-1 flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-slate-800">{{ student.internet_username|default:"—" }}
-            <span class="chip {% if student.internet_active %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-500{% endif %}">{% if student.internet_active %}Active{% else %}Inactive{% endif %}</span></dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-white">{{ student.internet_username|default:"—" }}
+            <span class="chip {% if student.internet_active %}border border-emerald-500/30 bg-emerald-500/20 text-emerald-300{% else %}border border-slate-700 bg-slate-800 text-slate-400{% endif %}">
+              {% if student.internet_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </dd>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Monthly data quota</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.data_quota_gb }} GB</dd></div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100">
+          <dd class="mt-1 font-mono text-[13.5px] font-semibold text-white">{{ student.data_quota_gb }} GB</dd></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Bank</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold text-slate-800">{{ student.bank_name|default:"Not provided" }}</dd>
-          {% if student.bank_branch %}<dd class="mt-0.5 text-[12.5px] text-slate-500">{{ student.bank_branch }} branch</dd>{% endif %}</div>
-        <div class="rounded-xl bg-slate-50/80 px-4 py-3 ring-1 ring-inset ring-slate-100 sm:col-span-2">
+          <dd class="mt-1 text-[13.5px] font-semibold text-white">{{ student.bank_name|default:"Not provided" }}</dd>
+          {% if student.bank_branch %}<dd class="mt-0.5 text-[12.5px] text-slate-400">{{ student.bank_branch }} branch</dd>{% endif %}</div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 sm:col-span-2">
           <dt class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Account no.</dt>
-          <dd class="mt-1 text-[13.5px] font-semibold tracking-wide text-slate-800">{{ student.bank_account_no|default:"—" }}</dd></div>
+          <dd class="mt-1 font-mono text-[13.5px] font-semibold tracking-wide text-emerald-300">{{ student.bank_account_no|default:"—" }}</dd></div>
       </dl>
     </section>
   </div>
 </div>
+
+<!-- ── Photo Upload & Change Modal ───────────────────────────────────────── -->
+<div id="photoModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <!-- Modal backdrop -->
+  <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity" onclick="closePhotoModal()"></div>
+
+  <!-- Modal card -->
+  <div class="relative w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-black/80 z-10 transition-all">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">Change Profile Picture</h3>
+          <p class="text-[12px] text-slate-400">Used across your Student Portal, ID card, and Admit card.</p>
+        </div>
+      </div>
+      <button type="button" onclick="closePhotoModal()" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="uploadPhotoForm" method="POST" action="{% url 'studentpanel:profile' %}" enctype="multipart/form-data" class="mt-5 space-y-5">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="upload_photo">
+
+      <!-- Live Preview Area -->
+      <div class="flex flex-col items-center justify-center gap-2.5">
+        <div class="relative h-28 w-28 overflow-hidden rounded-2xl border-4 border-emerald-500/40 bg-slate-950 shadow-inner">
+          <img id="modalPreviewImg"
+               src="{% if request.user.avatar_url %}{{ request.user.avatar_url }}{% elif student.photo_url %}{{ student.photo_url }}{% else %}https://ui-avatars.com/api/?name={{ request.user.display_name|urlencode }}&background=064e3b&color=34d399&size=150{% endif %}"
+               alt="Preview" class="h-full w-full object-cover">
+          <div id="modalPreviewBadge" class="hidden absolute bottom-1 right-1 rounded-md bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-slate-950 uppercase">
+            New
+          </div>
+        </div>
+        <p id="previewHint" class="text-[12px] text-slate-400">
+          {% if request.user.avatar_url or student.photo_url %}Current Profile Photo{% else %}Default Initials Avatar{% endif %}
+        </p>
+      </div>
+
+      <!-- Drag & Drop / File Input Zone -->
+      <div id="dropZone"
+           onclick="document.getElementById('photoInput').click()"
+           class="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/60 p-6 text-center transition hover:border-emerald-500/60 hover:bg-slate-950">
+        <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewSelectedPhoto(this)">
+        <div class="grid h-12 w-12 place-items-center rounded-xl bg-slate-800 text-slate-400 transition group-hover:bg-emerald-500/20 group-hover:text-emerald-300">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p class="mt-3 text-[13.5px] font-semibold text-slate-200">
+          <span class="text-emerald-400 underline">Click to choose photo</span> or drag and drop
+        </p>
+        <p class="mt-1 text-[11.5px] text-slate-400">Supports JPG, PNG, WebP &bull; Maximum file size: 5 MB</p>
+        <div id="selectedFileInfo" class="mt-2.5 hidden inline-flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[12px] font-medium text-emerald-300">
+          <span id="selectedFileName" class="truncate max-w-[200px]">file.png</span>
+          <span id="selectedFileSize" class="text-slate-400 text-[11px] font-mono">(0 KB)</span>
+        </div>
+      </div>
+
+      <!-- Guidelines hint -->
+      <div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-[11.5px] text-slate-400">
+        <strong class="font-semibold text-slate-300">Standard:</strong> Upload a clear square passport-style portrait photo with good lighting and neutral background.
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+        <div>
+          {% if request.user.avatar_url or student.photo_url %}
+          <button type="button" onclick="confirmRemovePhoto()"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3.5 py-2 text-[12.5px] font-semibold text-rose-300 transition hover:bg-rose-500/25">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Remove Photo
+          </button>
+          {% endif %}
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePhotoModal()" class="rounded-xl px-4 py-2 text-[13px] font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white">
+            Cancel
+          </button>
+          <button type="submit" id="savePhotoBtn"
+                  class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 font-display text-[13px] font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-95 cursor-pointer">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Photo
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Standalone Hidden Form for Photo Removal -->
+<form id="removePhotoForm" method="POST" action="{% url 'studentpanel:profile' %}">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="remove_photo">
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openPhotoModal() {
+    const modal = document.getElementById('photoModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closePhotoModal() {
+    const modal = document.getElementById('photoModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+  }
+
+  function confirmRemovePhoto() {
+    if (confirm("Are you sure you want to remove your profile picture? Your profile will revert to your name initials.")) {
+      document.getElementById('removePhotoForm').submit();
+    }
+  }
+
+  function previewSelectedPhoto(input) {
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Selected file is larger than 5 MB. Please choose a smaller image.");
+        input.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const preview = document.getElementById('modalPreviewImg');
+        if (preview) preview.src = e.target.result;
+        const badge = document.getElementById('modalPreviewBadge');
+        if (badge) badge.classList.remove('hidden');
+        const hint = document.getElementById('previewHint');
+        if (hint) {
+          hint.textContent = "New photo preview (click Save Photo to apply)";
+          hint.classList.remove('text-slate-400');
+          hint.classList.add('text-emerald-400');
+        }
+      };
+      reader.readAsDataURL(file);
+
+      const nameEl = document.getElementById('selectedFileName');
+      if (nameEl) nameEl.textContent = file.name;
+      const sizeEl = document.getElementById('selectedFileSize');
+      if (sizeEl) sizeEl.textContent = `(${(file.size / 1024).toFixed(0)} KB)`;
+      const infoEl = document.getElementById('selectedFileInfo');
+      if (infoEl) infoEl.classList.remove('hidden');
+    }
+  }
+
+  // Drag & drop support
+  const dropZone = document.getElementById('dropZone');
+  if (dropZone) {
+    ['dragenter', 'dragover'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-emerald-400', 'bg-slate-950');
+      });
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-emerald-400', 'bg-slate-950');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        const input = document.getElementById('photoInput');
+        input.files = e.dataTransfer.files;
+        previewSelectedPhoto(input);
+      }
+    });
+  }
+
+  // Auto open if URL parameter has ?modal=photo or hash #photo-upload
+  if (window.location.search.includes('modal=photo') || window.location.hash === '#photo-upload') {
+    openPhotoModal();
+  }
+
+  // ESC key to close modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePhotoModal();
+  });
+</script>
 {% endblock %}

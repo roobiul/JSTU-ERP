@@ -157,7 +157,7 @@ table.courses col.c3 { width: 77.7pt; }
 .box-id .fld, .box-ses .fld { display: flex; align-items: center;
   justify-content: center; font-weight: 700; font-size: 12pt; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
-.sig-student .sig-img { position: absolute; bottom: 30pt; left: 50%;
+.sig-student .sig-img, .sig-provost .sig-img, .sig-chairman .sig-img { position: absolute; bottom: 30pt; left: 50%;
   transform: translateX(-50%); max-height: 34pt; max-width: 120pt; }
 
 /* ---------- screen / print ---------- */
@@ -568,10 +568,16 @@ table.courses td { position: relative; }
   </div>
 
   <div class="at sig-provost">
+    {% if fillup.provost_signature %}
+    <img class="sig-img" src="{{ fillup.provost_signature.url }}" alt="Provost signature">
+    {% endif %}
     <div class="line"></div>
     (সিলসহ) প্রাধ্যক্ষের স্বাক্ষর ও তারিখ
   </div>
   <div class="at sig-chairman">
+    {% if fillup.chairman_signature %}
+    <img class="sig-img" src="{{ fillup.chairman_signature.url }}" alt="Chairman signature">
+    {% endif %}
     <div class="line"></div>
     (সিলসহ) চেয়ারম্যান এর স্বাক্ষর ও তারিখ
   </div>

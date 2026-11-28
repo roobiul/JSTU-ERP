@@ -1,0 +1,99 @@
+{% extends "adminpanel/base.html" %}
+{% block title %}Edit {{ hall.name }} &middot; হল তথ্য সম্পাদন{% endblock %}
+
+{% block content %}
+<!-- Back Navigation & Page Header -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex items-center gap-3">
+    <a href="{% url 'adminpanel:hall_detail' hall.pk %}" class="grid h-10 w-10 place-items-center rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 transition">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <div>
+      <h1 class="page-title text-white">হল তথ্য সম্পাদন (Edit Hall Information)</h1>
+      <p class="page-sub text-slate-400 mt-0.5">{{ hall.name }} ({{ hall.code }}) এর মৌলিক বিবরণ পরিবর্তন করুন।</p>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-2xl">
+  <div class="card p-7">
+    <form method="post" class="space-y-5 text-[13px]">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হলের নাম (বাংলায়): *</label>
+          <input type="text" name="name" value="{{ hall.name }}" required
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white outline-none focus:border-amber-500">
+        </div>
+
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">Hall Name (English):</label>
+          <input type="text" name="name_en" value="{{ hall.name_en }}"
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হল কোড (সিস্টেম কোড): *</label>
+          <input type="text" name="code" value="{{ hall.code }}" required
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-amber-300 font-mono font-bold uppercase outline-none focus:border-amber-500">
+          <span class="text-[11px] text-slate-400 mt-1 block">ইউনিক হল কোড (যেমন: BSMRH, SZRH, BJ24H ইত্যাদি)।</span>
+        </div>
+
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হলের ধরন (Gender):</label>
+          <select name="gender" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white outline-none focus:border-amber-500">
+            <option value="MALE" {% if hall.gender == 'MALE' %}selected{% endif %}>ছাত্র হল (Male)</option>
+            <option value="FEMALE" {% if hall.gender == 'FEMALE' %}selected{% endif %}>ছাত্রী হল (Female)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হল প্রাধ্যক্ষ / প্রভোস্ট নির্বাচন:</label>
+        <select name="provost" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white outline-none focus:border-amber-500">
+          <option value="">-- প্রাধ্যক্ষ নির্ধারণ করুন --</option>
+          {% for u in provost_users %}
+          <option value="{{ u.pk }}" {% if hall.provost and hall.provost.pk == u.pk %}selected{% endif %}>
+            {{ u.display_name }} ({{ u.email }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+        <div>
+          <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">নির্ধারিত মোট ফ্লোর / তলা সংখ্যা: *</label>
+          <input type="number" name="total_floors" value="{{ hall.total_floors|default:hall.floors.count|default:3 }}" min="1" max="20" required
+                 class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white font-mono font-bold outline-none focus:border-amber-500">
+          <span class="text-[11px] text-slate-400 mt-1 block">হলের মোট তলা সংখ্যা দিন (যেমন: ৩ দিলে হলের তলা সংখ্যা ৩টিতে আপডেট হবে)।</span>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+            <input type="checkbox" name="sync_floors" value="1" checked class="h-4 w-4 rounded border-slate-700 text-amber-500">
+            <span class="text-[12.5px] font-bold text-amber-300">ফ্লোর সংখ্যা অনুযায়ী হলের তলাসমূহ ও খালি রুম স্বয়ংক্রিয়ভাবে সিঙ্ক করুন</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-400">
+            <input type="checkbox" name="include_ground" value="1" {% if has_ground %}checked{% endif %} class="h-4 w-4 rounded border-slate-700 text-amber-500">
+            <span class="text-[12px]">নিচতলা / গ্রাউন্ড ফ্লোর (Floor 0) অন্তর্ভুক্ত রাখুন</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="label block text-[11.5px] font-bold text-slate-300 uppercase">হলের বিবরণ / নির্দেশিকা:</label>
+        <textarea name="description" rows="3"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white outline-none focus:border-amber-500 leading-relaxed">{{ hall.description }}</textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+        <a href="{% url 'adminpanel:hall_detail' hall.pk %}" class="btn-ghost">বাতিল</a>
+        <button type="submit" class="btn-gold">তথ্য সংরক্ষণ করুন</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
