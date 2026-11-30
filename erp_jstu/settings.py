@@ -54,6 +54,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Entry gate: e-mail + 6-digit passkey must be cleared before any panel opens
     "accounts.middleware.PasskeyGateMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
 
 ROOT_URLCONF = "erp_jstu.urls"
