@@ -10,21 +10,24 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def env_list(name, default=""):
+    return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
+
+
 # --------------------------------------------------------------------------
 # Core
 # --------------------------------------------------------------------------
-# In production, export these instead of editing the file:
-#   JSTU_SECRET_KEY, JSTU_DEBUG=0, JSTU_ALLOWED_HOSTS="erp.jstu.edu.bd,www.jstu.edu.bd"
+# Production env variables (Coolify):
+#   JSTU_SECRET_KEY, JSTU_DEBUG=0, JSTU_ALLOWED_HOSTS="host1,host2"
+#   JSTU_CSRF_ORIGINS="https://host1,https://host2"   (optional)
+#   JSTU_DB_PATH=/data/db.sqlite3                      (persistent volume)
 SECRET_KEY = os.environ.get(
     "JSTU_SECRET_KEY",
     "django-insecure-jstu-erp-change-this-key-before-production-deploy",
 )
 DEBUG = os.environ.get("JSTU_DEBUG", "1") == "1"
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("JSTU_ALLOWED_HOSTS", "*").split(",")
-    if host.strip()
-]
+ALLOWED_HOSTS = env_list("JSTU_ALLOWED_HOSTS", "*")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -46,6 +49,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves static files in production (must be right after SecurityMiddleware)
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -54,7 +59,6 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Entry gate: e-mail + 6-digit passkey must be cleared before any panel opens
     "accounts.middleware.PasskeyGateMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
 
 ROOT_URLCONF = "erp_jstu.urls"
@@ -80,13 +84,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "erp_jstu.wsgi.application"
 
 # --------------------------------------------------------------------------
-# Database - SQLite for development; switch to PostgreSQL/MySQL in production
+# Database - SQLite (path configurable so it can live on a persistent volume)
 # (Proposal section 10 recommends MySQL or PostgreSQL for the data layer.)
 # --------------------------------------------------------------------------
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.environ.get("JSTU_DB_PATH", str(BASE_DIR / "db.sqlite3")),
     }
 }
 
@@ -111,10 +115,15 @@ USE_TZ = True
 # --------------------------------------------------------------------------
 # Static & media
 # --------------------------------------------------------------------------
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -154,19 +163,22 @@ JSTU = {
 
 # --------------------------------------------------------------------------
 # Production hardening (Proposal section 13 - HTTPS/TLS)
-# These switch on automatically once JSTU_DEBUG=0 is exported, so the
-# development server stays usable over plain HTTP without any edits.
+# Switches on automatically once JSTU_DEBUG=0 is set.
+# TLS is terminated by Coolify's proxy (Traefik); Django trusts the
+# X-Forwarded-Proto header it sends.
 # --------------------------------------------------------------------------
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    USE_X_FORWARDED_HOST = True
+    SECURE_SSL_REDIRECT = os.environ.get("JSTU_SSL_REDIRECT", "1") == "1"
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000          # one year
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+    SECURE_HSTS_SECONDS = int(os.environ.get("JSTU_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     X_FRAME_OPTIONS = "DENY"
-    CSRF_TRUSTED_ORIGINS = [
+
+    CSRF_TRUSTED_ORIGINS = env_list("JSTU_CSRF_ORIGINS") or [
         f"https://{host}" for host in ALLOWED_HOSTS if host not in ("*", "")
     ]
